@@ -1,1 +1,16 @@
-{"name":"PROJECT 90","short_name":"P90","start_url":"./","scope":"./","display":"standalone","background_color":"#111318","theme_color":"#111318","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "PROJECT 90",
+  "short_name": "P90",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
