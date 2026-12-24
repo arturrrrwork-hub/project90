@@ -4,6 +4,7 @@ const files = [
   "./manifest.json",
   "../icon.png",
   "./core.js",
+  "./themes.js",
   "./profile.js",
   "./storage.js",
   "./backup.js",
@@ -16,7 +17,7 @@ const files = [
   "./startup.js"
 ];
 const prefix='project90-beta-shell-';
-const version=prefix+'6';
+const version=prefix+'7';
 const url=path=>new URL(path,self.registration.scope).href;
 const urls=files.map(url);
 async function installShell(){
