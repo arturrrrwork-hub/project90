@@ -1,3 +1,4 @@
+// FT / UAH 1.1 — payment modes and rate refresh
 const root=self.registration.scope
 function db(){
  return new Promise((resolve,reject)=>{
