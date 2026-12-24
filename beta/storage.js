@@ -23,6 +23,7 @@ function snapshot(data){
 }
 function save(){
   if(!ready)return false;
+  s.changeId=uid();
   const data=structuredClone(s);
   storageMessage('Зберігаю…');
   const pending=lastWrite.then(async()=>{

@@ -92,3 +92,8 @@ nav{background:#0b0d10f5;border-top:1px solid #687582;gap:3px}nav button{color:v
 .personal input[type=checkbox]{appearance:auto;width:20px;min-height:20px;height:20px;padding:0;margin:0;accent-color:var(--accent)}
 .personal small{display:block;color:var(--muted);line-height:1.45}
 @media(max-width:390px){.personal .pair{grid-template-columns:1fr}}
+.copies{scroll-margin:20px;overflow-wrap:anywhere}
+.copies small,.copies label{display:block;color:var(--muted);line-height:1.45;margin:10px 0}
+.copies .copy-check,.copies summary{font-weight:600;color:var(--text);padding:10px 0}
+.copy-confirm{border:1px solid var(--accent);padding:12px;border-radius:10px}
+.copy-link{color:var(--accent);white-space:normal}
