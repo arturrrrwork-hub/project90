@@ -53,7 +53,7 @@ function profilePreview(form){
 function welcome(){
   $('nav').hidden=true;
   $('app').innerHTML=`<section class="welcome">
-    <div class="brand">▰ PROJECT 90 <small>3.4 BETA</small></div>
+    <div class="brand">▰ PROJECT 90 <small>3.5 BETA</small></div>
     <h1>Твій профіль</h1>
     <p>Особисті дані можна пропустити. Усе зберігається на цьому пристрої.</p>
     <details><summary>Оформлення</summary>${themePicker()}</details>

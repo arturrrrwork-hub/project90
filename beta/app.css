@@ -130,10 +130,51 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .schemes{margin:18px 0 22px}
 .schemes h2{margin-bottom:10px}
 .scheme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-button.scheme{display:grid;gap:12px;padding:12px;min-width:0;background:linear-gradient(110deg,var(--panel),var(--base));border:1px solid var(--border);color:var(--ink);border-radius:3px;box-shadow:none;text-align:left}
-button.scheme[aria-pressed=true]{border-color:var(--signal);box-shadow:inset 0 0 0 1px var(--signal)}
+/* Separate the main action from supporting controls. */
+:root:not([data-scheme=acid]) .hero{
+ background:linear-gradient(112deg,var(--h-start),var(--h-end));
+ color:var(--h-text);border-color:var(--h-start);border-top-color:var(--h-value)
+}
+:root:not([data-scheme=acid]) .hero:after{background:repeating-linear-gradient(135deg,var(--h-value) 0 3px,transparent 3px 7px)}
+:root:not([data-scheme=acid]) .hero :is(.big,.ringinside b,.eyebrow){color:var(--h-value)}
+:root:not([data-scheme=acid]) .hero :is(.sectiontitle small,.big small,.remaining,.ringinside small){color:var(--h-sub)}
+:root:not([data-scheme=acid]) .hero .calring{background:conic-gradient(var(--h-value) var(--progress),color-mix(in srgb,var(--h-text) 20%,var(--h-end)) 0)}
+:root:not([data-scheme=acid]) .hero .ringinside{background:var(--h-end)}
+:root:not([data-scheme=acid]) .hero button.primary{background:var(--h-btn);color:var(--h-label);border-color:var(--h-btn)}
+:root:not([data-scheme=acid]) .watercard{background:var(--card);border-color:var(--border);border-left-color:var(--blue)}
+:root:not([data-scheme=acid]) .wateradd{color:var(--blue);background:var(--card);border:1px solid var(--blue)}
+:root:not([data-scheme=acid]) .wateradd:active{color:var(--on-signal);background:var(--blue)}
+:root[data-scheme=ion] .watercard{background:linear-gradient(105deg,#132c50,var(--card))}
+:root[data-scheme=ion] nav .active{background:#2344e5;color:white;border-color:#536aff}
+:root[data-scheme=pulse] .hero{border-color:#a6386b;border-top-color:var(--accent)}
+:root[data-scheme=pulse] .watercard{border-left-width:1px}
+:root[data-scheme=flare] .hero{border-color:var(--h-start)}
+:root[data-scheme=flare] .hero .macrotile{border-color:var(--bg)}
+:root[data-scheme=phase] .hero{border-color:var(--h-start)}
+:root[data-scheme=phase] .macrotile{background:var(--card);border-color:var(--card)}
+:root[data-scheme=phase] .watercard{background:#e2f6ef;border-color:#7dadab}
+:root[data-scheme=shell] .hero{border-color:var(--text);border-top-color:var(--accent)}
+:root[data-scheme=shell] .hero .macrotile{background:var(--card)}
+:root[data-scheme=shell] nav{background:#191b1a;border-top-color:#191b1a}
+:root[data-scheme=shell] nav button{color:#e5e5db}
+:root[data-scheme=shell] nav .active{background:#fffef7;border-color:#fffef7;color:#191b1a}
+:root[data-scheme=shell] nav .active .navcount{background:var(--accent);color:white}
+:root:is([data-scheme=phase],[data-scheme=shell]) .forecast .done{background:#888999}
+:root:is([data-scheme=phase],[data-scheme=shell]) .personal input[type=checkbox]{accent-color:var(--accent)}
+:root:not([data-scheme=acid]) .quickactions button:before{display:none}
+:root:not([data-scheme=acid]) .hero button:focus-visible{outline-color:var(--h-text)}
+/* Miniatures use the actual theme values, including the primary button. */
+button.scheme{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:7px;padding:9px;min-width:0;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:3px;box-shadow:none;text-align:left}
+button.scheme[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .scheme-label{display:flex;align-items:center;justify-content:space-between;font:800 13px var(--mono);letter-spacing:1px;text-transform:uppercase}
-.scheme-label i{width:13px;height:13px;border:1px solid var(--ink);opacity:.5}
-.scheme[aria-pressed=true] i{border-color:var(--signal);opacity:1;background:var(--signal);box-shadow:inset 0 0 0 2px var(--panel)}
-.scheme-strip{display:block;height:10px;background:linear-gradient(90deg,var(--signal) 45%,var(--base) 45% 47%,var(--water) 47% 70%,var(--base) 70% 72%,var(--warm) 72% 86%,var(--base) 86% 88%,var(--cool) 88%);clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.scheme-label i{width:12px;height:12px;border:1px solid var(--muted)}
+.scheme[aria-pressed=true] i{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 2px var(--bg)}
+.scheme-demo{display:grid;gap:7px;padding:8px;color:var(--h-value);background:linear-gradient(112deg,var(--h-start),var(--h-end));border-top:2px solid var(--h-value)}
+.scheme-demo span,.scheme-water{display:flex;align-items:center;justify-content:space-between}
+.scheme-demo b{font:800 15px var(--mono);letter-spacing:-.7px}
+.scheme-demo i{width:16px;height:16px;border:3px solid var(--h-value);border-left-color:transparent;border-radius:50%}
+.scheme-demo em{background:var(--h-btn);height:7px;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,0 100%)}
+.scheme-water{padding:4px 8px;background:var(--card);color:var(--blue)}
+.scheme-water i{height:3px;width:54%;background:linear-gradient(90deg,var(--blue) 65%,var(--border) 65%)}
+.scheme-water b{font:700 12px var(--mono);border:1px solid var(--blue);padding:0 6px}
 @media(min-width:530px){.scheme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
