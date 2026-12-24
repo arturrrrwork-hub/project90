@@ -1,47 +1,51 @@
 // Built-in, device-local collection. No weight, calorie, quantity or streak goals.
 const cats=[
- ['pixel','Піксель','Створи профіль','Я вже тут. Де моя коробка?','#ffa454','#cd592e'],
- ['paint','Неон','Зміни тему в налаштуваннях','Тепер шпалери пасують до моїх вусів.','#ff94ca','#b456e8'],
- ['scope','Лупа','Зазирни у статистику','За моїми підрахунками, час дрімати.','#80ddff','#367bbf'],
- ['mochi','Моті','Запиши першу страву','Я тільки понюхаю. Чесно.','#fff0d2','#bc8669'],
- ['drop','Крапля','Зроби запис про воду','Моя улюблена склянка завжди твоя.','#65f4dc','#189eac'],
- ['orbit','Орбіта','Записи у 3 різні дні','Три оберти навколо дивана. Політ нормальний.','#c5a2ff','#8261e6'],
- ['comet','Комета','Записи у 7 різних днів','Пробігти квартиру о третій ночі? Легко.','#ffcd57','#eb6435'],
- ['shadow','Тінь','Погладь кота тричі','Мур-р-р. Ти знаєш секретний пароль.','#8587ac','#4d456b'],
- ['royal','Корж','Збери решту котів','Тепер я офіційно головний на кухні.','#ffdb95','#c97938']
+ ['pixel','Піксель','Створи профіль','Я вже тут. Де моя коробка?'],
+ ['paint','Неон','Зміни тему в налаштуваннях','Тепер шпалери пасують до моїх вусів.'],
+ ['scope','Лупа','Зазирни у статистику','За моїми підрахунками, час дрімати.'],
+ ['mochi','Моті','Запиши першу страву','Я тільки понюхаю. Чесно.'],
+ ['drop','Крапля','Зроби запис про воду','Моя улюблена склянка завжди твоя.'],
+ ['orbit','Орбіта','Записи у 3 різні дні','Три оберти навколо дивана. Політ нормальний.'],
+ ['comet','Комета','Записи у 7 різних днів','Пробігти квартиру о третій ночі? Легко.'],
+ ['shadow','Тінь','Погладь кота тричі','Мур-р-р. Ти знаєш секретний пароль.'],
+ ['royal','Корж','Збери решту котів','Тепер я офіційно головний на кухні.']
 ];
 function catArt(id,locked=false){
-  const [,,,,fur,mark]=cats.find(c=>c[0]===id)||cats[0];
-  const motifs={
-    pixel:'<path d="M9 10h2v4H9zm4 0h2v4h-2zm4 0h2v3h-2z"/>',
-    paint:'<path d="M4 10h9v4h-2v4H4zM16 8h4v4h-4z"/>',
-    scope:'<path d="M5 13h7v5H5zm11 0h7v5h-7z"/>',
-    mochi:'<path d="M5 10h6v4H5zm13-1h5v7h-5z"/>',
-    drop:'<path d="M7 17h3v4H7zm11 0h3v4h-3zM11 9h6v3h-6z"/>',
-    orbit:'<path d="M12 9h4v2h2v2h-8v-2h2zM5 17h4v3H5zm14 0h4v3h-4z"/>',
-    comet:'<path d="M5 9h14v2h-3v2h-3v2h-2v-3H5z"/>',
-    shadow:'<path d="M5 9h18v8H5z"/>',
-    royal:'<path d="M5 10h5v8H5zm13 0h5v8h-5z"/>'
+  // Two coat patterns on a shared 32-pixel grid. The fine grey rim keeps the ears
+  // visible in dark themes without changing the fur when the palette changes.
+  const tux=['paint','mochi','orbit','shadow'].includes(id);
+  const black='#19191d',white='#fffefa';
+  const path=(color,d)=>`<path fill="${color}" d="${d}"/>`;
+  const edge='M4 4h3v1h2v2h2v2h10V7h2V5h2V4h3v12h1v7h-2v2h-3v2h-4v1h-8v-1H8v-2H5v-2H3v-7h1z';
+  const start='<svg class="cat-art" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">';
+  if(locked)return start+path('var(--muted)',edge)+path('var(--bg)','M12 12h8v6h-3v2h-2v-4h3v-2h-4v1h-2zm3 10h2v2h-2z')+'</svg>';
+  const silhouette=`<path d="${edge}" fill="${black}" stroke="#858589" stroke-width="2"/>`+path(black,edge);
+  const ears=path('#454549','M5 6h2v2h2v2h1v2H7v2H5zm22 0h-2v2h-2v2h-1v2h3v2h2z')+
+    path('#bc8f92','M6 9h1v1h1v1H6zm20 0h-1v1h-1v1h2z');
+  const coat=path(white,tux
+    ?'M15 12h2v2h1v3h1v2h2v1h4v-1h3v3h-2v2h-3v2h-4v1h-6v-1H9v-2H6v-2H4v-2h6v-1h3v-3h1v-2h1z'
+    :'M11 10h10v1h2v2h2v1h2v3h1v5h-2v2h-3v2h-4v1h-6v-1H9v-2H6v-2H4v-5h1v-3h2v-1h2v-2h2z')+
+    path('#dedee0','M6 23h3v1h3v1h8v-1h3v-1h3v1h-3v2h-4v1h-6v-1H9v-2H6z');
+  const nose=path('#f29399','M14 20h4v2h-1v1h-2v-1h-1z')+
+    (tux?'':path(black,'M17 19h2v3h-2z'))+
+    path('#525056','M13 23h2v1h-2zm4 0h2v1h-2z');
+  const whiskers=path('#85858b','M1 20h6v1H1zm24 0h6v1h-6zM0 23h4v1H0zm28 0h4v1h-4z');
+  const eye=(x,blink)=>`<g transform="translate(${x} 16)">`+(blink?
+    path(tux?white:black,'M0 1h1V0h3v1h1v1H3V1H2v1H0z'):
+    path(tux?'#b9d994':'#494346','M0 0h5v2H4v1H1V2H0z')+
+    path('#07080a','M1 0h3v2H3v1H1z')+path(white,'M1 0h1v1H1z'))+'</g>';
+  const eyes=eye(8,id==='drop'||id==='mochi')+eye(19,id==='paint'||id==='mochi');
+  const props={
+    paint:path('#ff62be','M21 5h2V2h2v3h3v2h-3v3h-2V7h-3V5z')+path(white,'M23 5h2v2h-2z'),
+    scope:'<path d="M7 15h7v5H7zm11 0h7v5h-7zm-4 2h4" fill="none" stroke="#285266"/>',
+    mochi:path('#ee526c','M8 25h3v1h3v1h4v-1h3v-1h3v6h-3v-1h-3v-1h-4v1h-3v1H8z')+path('#ffb6a8','M15 27h2v2h-2z'),
+    drop:path('#3cbce6','M15 3h2v2h1v2h1v3h-1v1h-4v-1h-1V7h1V5h1z')+path(white,'M14 8h1v2h-1z'),
+    orbit:'<path fill="none" stroke="#ffda59" stroke-width="2" d="M10 4h12v3H10z"/>',
+    comet:path(black,'M5 15h22v2h-2v2h-1v1h-6v-1h-1v-2h-2v2h-1v1H8v-1H7v-2H5z')+path('#94e8ff','M9 16h3v1h-2v1H9zm10 0h3v1h-2v1h-1z'),
+    shadow:path('#d5ff9b','M13 3h3v1h-2v3h3V6h1v2h-5V7h-1V4h1z'),
+    royal:path('#e39a19','M10 4h2v2h2V4h1V2h2v2h1v2h2V4h2v7H10z')+path('#ffe15a','M11 6h1v1h3V5h2v2h3V6h1v4H11z')+path('#ed4654','M15 8h2v2h-2z')
   };
-  const mask='<path d="M4 5h4v2h2v2h8V7h2V5h4v14h-2v2h-3v2H9v-2H6v-2H4z"/>';
-  const prop={
-    paint:'<path fill="#79ffbb" d="M18 5h2V3h2v2h2v2h-2v2h-2V7h-2z"/>',
-    scope:'<path fill="none" stroke="#18162c" d="M6 13h6v5H6zm10 0h6v5h-6zm-4 2h4"/>',
-    mochi:'<path fill="#ff737f" d="M6 21h5v2h2v-1h2v1h2v-2h5v5h-5v-1h-6v1H6z"/>',
-    drop:'<path fill="#72deff" d="M13 1h2v3h2v4h-6V4h2z"/>',
-    orbit:'<path fill="none" stroke="#fff195" d="M9 4h10v2H9z"/>',
-    comet:'<path fill="#292038" d="M4 13h20v2h-2v3h-6v-3h-4v3H6v-3H4z"/><path fill="#fff" d="M7 14h2v1H7zm10 0h2v1h-2z"/>',
-    shadow:'<path fill="#c6ff6a" d="M8 14h3v2H8zm9 0h3v2h-3z"/>',
-    royal:'<path fill="#ffdc36" stroke="#9e570e" d="M8 3l4 2 2-4 2 4 4-2v6H8z"/>'
-  };
-  return `<svg class="cat-art" viewBox="0 0 28 28" shape-rendering="crispEdges" aria-hidden="true">
-    <g fill="#191625" stroke="#191625" stroke-width="2">${mask}</g>
-    <g fill="${locked?'var(--muted)':fur}">${mask}</g>
-    ${locked?'<path fill="var(--bg)" d="M11 11h6v5h-2v2h-2v-4h2v-1h-4zm2 8h2v2h-2z"/>':
-    `<path fill="#ff858d" d="M5 7h2v2H5zm16 0h2v2h-2z"/><g fill="${mark}">${motifs[id]}</g>
-    <path fill="#191625" d="M8 14h2v3H8zm10 0h2v3h-2zM1 17h5v1H1zm21 0h5v1h-5z"/>
-    <path fill="#fff3db" d="M10 17h8v4h-8z"/><path fill="#412338" d="M13 17h2v2h-2zm-2 2h2v1h-2zm4 0h2v1h-2z"/>${prop[id]||''}`}
-  </svg>`;
+  return start+silhouette+ears+coat+eyes+nose+whiskers+(props[id]||'')+'</svg>';
 }
 function useCats(){return hideNutrition()||!achievementState()}
 function catList(){
