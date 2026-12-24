@@ -82,3 +82,13 @@ nav{background:#0b0d10f5;border-top:1px solid #687582;gap:3px}nav button{color:v
 .welcome details{margin-top:20px}
 .welcome summary{padding:12px 0;color:var(--blue)}
 .welcome #modeInfo{margin:0}
+.personal,.personal label{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.personal{gap:15px;margin-top:16px}
+.personal .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.personal fieldset{margin:0;min-width:0;border:1px solid var(--border);padding:12px;border-radius:12px}
+.personal legend{font-weight:700;padding:0 6px}
+.personal input,.personal select{font-size:16px;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.personal label.track{display:flex;align-items:center;gap:7px;min-height:44px;font-size:14px;color:var(--text);cursor:pointer}
+.personal input[type=checkbox]{appearance:auto;width:20px;min-height:20px;height:20px;padding:0;margin:0;accent-color:var(--accent)}
+.personal small{display:block;color:var(--muted);line-height:1.45}
+@media(max-width:390px){.personal .pair{grid-template-columns:1fr}}

@@ -21,7 +21,9 @@ function checkedJournal(raw){
     (x.achievements!=null&&(!rows(x.achievements.items)||!Array.isArray(x.achievements.unread)))||
     (x.settings?.dayStart&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(x.settings.dayStart)))throw Error();
   delete x.settingsQueue;delete x.productQueue;
-  if(x.profileMode!=='adult')x.profileMode='journal';
+  if(x.workouts!=null&&(!rows(x.workouts)||!x.workouts.every(v=>dayPattern.test(v.date)&&typeof v.name==='string'&&Number.isInteger(v.minutes)&&v.minutes>0&&v.minutes<=1440&&typeof v.id==='string')))throw Error();
+  if(x.tracking!=null&&(!Object.keys(trackers).every(k=>typeof x.tracking[k]==='boolean')||!Object.values(x.tracking).some(Boolean)))throw Error();
+  if(x.profile!=null&&(typeof x.profile!=='object'||Array.isArray(x.profile)||typeof (x.profile.birth??'')!=='string'))throw Error();
   x.onboarded=true;
   x.nickname=String(x.nickname||'').slice(0,32);
   return x;

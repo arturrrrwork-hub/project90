@@ -62,7 +62,7 @@ function localAchievementUnlocks(a,m,today){
   return added;
 }
 function evaluateAchievements(){
-  if(journalMode())return [];let a=achievementState();if(!a)return [];
+  if(hideNutrition())return [];let a=achievementState();if(!a)return [];
   let added=localAchievementUnlocks(a,achievementMetrics(s,foodDay()),day());
   if(added.length)save();return added;
 }
@@ -90,7 +90,7 @@ function viewAchievementInbox(){
   renderAchievementDialog();
   if(a?.unread.length){a.unread=[];save();updateAchievementUI()}
 }
-function openAchievements(){if(journalMode())return;let el=$('achDialog');evaluateAchievements();viewAchievementInbox();if(!el.open){if(typeof el.showModal==='function')el.showModal();else el.setAttribute('open','')}updateAchievementUI()}
+function openAchievements(){if(hideNutrition())return;let el=$('achDialog');evaluateAchievements();viewAchievementInbox();if(!el.open){if(typeof el.showModal==='function')el.showModal();else el.setAttribute('open','')}updateAchievementUI()}
 function closeAchievements(){let el=$('achDialog');if(typeof el.close==='function')el.close();else el.removeAttribute('open')}
 async function importAchievements(el){
   try{
