@@ -10,7 +10,7 @@ function water(ml){s.water.push({id:uid(),date,time:stamp(),actualDate:actualFor
 
 function undoWater(){let x=s.water.filter(x=>x.date===date).pop();if(x)remove('water',x.id)}
 
-function remove(k,id){if(k!=='products'&&s[k].some(x=>x.id===id&&(x.remote||x.sent))){alert('Синхронізований запис можна змінити лише в таблиці.');return}if(!confirm('Видалити запис?'))return;if(k==='food')undoStockDebit(id);s[k]=s[k].filter(x=>x.id!==id);save();render();}
+function remove(k,id){if(!confirm('Видалити запис?'))return;if(k==='food')undoStockDebit(id);s[k]=s[k].filter(x=>x.id!==id);save();render();}
 
 function goals(e){e.preventDefault();if(journalMode())return;let f=new FormData(e.target);for(let k of Object.keys(labels)){let v=+f.get(k);if(v<=0){alert('Цілі мають бути більші за нуль');return}}for(let k of Object.keys(labels))s.goals[k]=+f.get(k);save();render()}
 
