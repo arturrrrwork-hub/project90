@@ -53,9 +53,10 @@ function profilePreview(form){
 function welcome(){
   $('nav').hidden=true;
   $('app').innerHTML=`<section class="welcome">
-    <div class="brand">▰ PROJECT 90 <small>3.2 BETA</small></div>
+    <div class="brand">▰ PROJECT 90 <small>3.3 BETA</small></div>
     <h1>Твій профіль</h1>
     <p>Особисті дані можна пропустити. Усе зберігається на цьому пристрої.</p>
+    ${transferPanel()}
     <details><summary>Відновити журнал із JSON</summary><input type="file" accept=".json,application/json" onchange="restore(this)"></details>
     <div class="card">${profileForm(true)}</div>
     <small data-offline role="status">${esc(offlineStatus)}</small>
