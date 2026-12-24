@@ -53,7 +53,7 @@ function profilePreview(form){
 function welcome(){
   $('nav').hidden=true;
   $('app').innerHTML=`<section class="welcome">
-    <div class="brand">▰ PROJECT 90 <small>3.6 BETA</small></div>
+    <div class="brand">▰ PROJECT 90 <small>3.7 BETA</small></div>
     <h1>Твій профіль</h1>
     <div class="cat-intro">${catArt('pixel')}<div><b>Це Піксель</b><small>Відкрий щоденник, і він стане першим котом у твоїй колекції.</small></div></div>
     <p>Особисті дані можна пропустити. Усе зберігається на цьому пристрої.</p>
@@ -79,13 +79,18 @@ async function saveProfile(e){
   s.tracking=tracking;
   s.settings.dayStart=data.get('start');
   if(goalsAllowed()&&tracking.weight)s.weightGoal=Number(data.get('targetKg'))||null;
+  if(!old.onboarded){
+    s.profileCreatedAt=new Date().toISOString();
+    if(useCats())s.cats={earned:{pixel:day()},unread:['pixel'],avatar:'pixel'};
+  }
   s.onboarded=true;
   document.body.inert=true;
   const ok=save()&&await lastWrite;
   document.body.inert=false;
   if(!ok){s=old;return}
   if(followToday&&!draft.length&&!pendingPid){date=mealDate=foodDay();mealTime=stamp()}
-  render();scrollTo(0,0);notify('Профіль збережено');
+  render();scrollTo(0,0);
+  if(!old.onboarded)showProfileAward();else notify('Профіль збережено');
 }
 function trainingPanel(){
   const rows=s.workouts.filter(x=>x.date===date);

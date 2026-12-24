@@ -64,11 +64,14 @@ function scanCats(event){
       c.earned[id]=day();c.unread.push(id);found.push(id);
     }
   }
-  if(found.length)save();
+  if(found.length){
+    save();
+    if(event!=='pet'&&!found.includes('pixel'))awardBanner(found.at(-1));
+  }
   return found;
 }
 function catEvent(event){
-  if(scanCats(event).length){updateAchievementUI();if(event==='theme')notify('Новий кіт · Неон')}
+  if(scanCats(event).length)updateAchievementUI();
 }
 function catNotice(){
   const id=s.cats?.unread?.at(-1),cat=cats.find(x=>x[0]===id);
@@ -101,7 +104,7 @@ function renderCats(){
   const open=!!c.earned[id],secret=!open&&id==='shadow';
   const list=catList();
   el.innerHTML=`<header class="achdialoghead"><h2 id="achTitle">Котяча команда</h2><button class="iconbtn" aria-label="Закрити" onclick="closeAchievements()">${uiIcon('close')}</button></header>
-   <div class="achdialogbody"><div class="cat-progress"><b>${st.earned} / ${st.total}</b><div class="bar"><i style="width:${100*st.earned/st.total}%"></i></div></div>
+   <div class="achdialogbody">${profileBadge()}<div class="cat-progress"><b>${st.earned} / ${st.total}</b><div class="bar"><i style="width:${100*st.earned/st.total}%"></i></div></div>
    <div class="cat-focus">
    <button class="cat-pet" aria-label="Погладити кота" onclick="petCat()" ${open?'':'disabled'}>${catArt(id,!open)}</button>
    <div><small>${open?(catNew.includes(id)?'НОВЕ':'ВІДКРИТО'):secret?'СЕКРЕТ':'ЯК ВІДКРИТИ'}</small>

@@ -206,3 +206,35 @@ button.cat-pin{font-size:12px;padding:7px;min-height:40px;color:var(--accent);bo
  .cat-notice .cat-art,.cat-pet:not(:disabled) .cat-art{animation:cat-arrive .42s ease-out}
  @keyframes cat-arrive{0%{transform:translateY(6px) scale(.8)}60%{transform:translateY(-3px) scale(1.05)}100%{transform:none}}
 }
+
+.profile-badge,#rewardBanner button{display:flex;width:100%;align-items:center;text-align:left;gap:12px;padding:12px;color:var(--accent);border:1px solid var(--outline);background:var(--wash)}
+.profile-badge{margin:0 0 16px}
+.profile-badge span,#rewardBanner span{flex:1}
+.profile-badge b,#rewardBanner b{display:block;color:var(--text);font-size:15px;margin-top:3px}
+.profile-badge small,#rewardBanner small,.award-kicker{font:800 11px var(--mono);letter-spacing:1px;color:var(--accent)}
+#rewardBanner{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:45;width:min(380px,calc(100% - 24px))}
+#rewardBanner:empty{display:none}
+#rewardBanner button{box-shadow:0 8px 26px #0005;border-left:4px solid var(--accent)}
+#achDialog:has(.award-screen){max-width:390px}
+.award-screen{position:relative;text-align:center;padding:32px 20px 16px;background:radial-gradient(circle at 50% 32%,var(--wash),transparent 55%),var(--card)}
+.award-screen .award-close{position:absolute;right:4px;top:3px;background:none;border:0}
+.award-kicker{display:flex;align-items:center;justify-content:center;gap:8px}
+.award-orbit{margin:16px auto;width:176px;height:176px;display:grid;place-items:center;position:relative}
+.award-orbit i{position:absolute;width:4px;height:12px;transform:rotate(var(--angle)) translateY(-78px);background:var(--accent)}
+.award-orbit i:nth-child(even){height:5px;background:var(--blue)}
+.award-orbit i:nth-child(3n){background:var(--fat)}
+.award-art{display:grid;place-items:center;width:124px;height:124px;background:var(--bg);border:1px solid var(--outline);border-radius:50%}
+.award-art .cat-art{width:112px}
+.award-art .uiicon{width:68px;height:68px;color:var(--accent)}
+.award-screen h2{font-size:clamp(22px,6vw,27px);margin:0 0 10px}
+.award-screen p{margin:0 0 14px}
+.award-quote{font-size:14px;color:var(--muted);margin:0 0 20px}
+.award-screen .subtle{margin-top:8px}
+@media(prefers-reduced-motion:no-preference){
+ .award-art{animation:award-pop .54s ease-out both}
+ .award-orbit i{animation:award-rays .68s var(--delay) ease-out both}
+ #rewardBanner button{animation:award-slide .3s ease-out both}
+ @keyframes award-pop{0%{opacity:0;transform:scale(.55) rotate(-12deg)}68%{opacity:1;transform:scale(1.09) rotate(4deg)}100%{transform:none}}
+ @keyframes award-rays{0%{opacity:0;transform:rotate(var(--angle)) translateY(-43px)}65%{opacity:1;transform:rotate(var(--angle)) translateY(-84px)}}
+ @keyframes award-slide{from{opacity:0;transform:translateY(-12px)}}
+}

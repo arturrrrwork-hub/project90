@@ -82,7 +82,7 @@ function renderAchievementDialog(keepScroll=false){
     let locked=a.items.filter(x=>x.status==='Закрито'),hidden=a.items.filter(x=>x.status==='Приховано').length;
     body='<div class="achsummary"><div class="row"><div><small class="block">Відкрито досягнень</small><b>'+st.earned+' / '+st.total+'</b></div><div class="achmedal" style="--rarity:var(--accent)">'+achievementIcon()+'</div></div><div class="bar"><i style="width:'+100*st.earned/st.total+'%"></i></div><small>Колекція · '+(st.total-st.earned)+' ще закрито</small></div><h3 class="achsection">Отримані · '+earned.length+'</h3><div class="achlist">'+(earned.length?earned.map(achievementCard).join(''):'<p class="muted">Ще немає відкритих нагород.</p>')+'</div>'+(locked.length?'<h3 class="achsection">Закриті · '+locked.length+'</h3><div class="achlist">'+locked.map(achievementCard).join('')+'</div>':'')+(hidden?'<h3 class="achsection">Приховані</h3><div class="achhidden">'+achievementIcon(true)+'<span>'+hidden+' секретних досягнень. Назви й умови розкриються після отримання.</span></div>':'');
   }
-  el.innerHTML='<header class="achdialoghead"><h2 id="achTitle">Досягнення</h2><button type="button" class="iconbtn" aria-label="Закрити" onclick="closeAchievements()">'+uiIcon('close')+'</button></header><div class="achdialogbody">'+body+'<div class="achimport"><small>Колекція зберігається локально та входить у резервну копію. Частина нагород визначається за наявними записами; решта оновлюється з файлу таблиці.</small><button type="button" class="primary" onclick="$(\'achFile\').click()">'+(a?'Оновити колекцію з JSON':'Імпортувати колекцію')+'</button><input type="file" id="achFile" hidden accept=".json,application/json" onchange="importAchievements(this)"></div></div>';
+  el.innerHTML='<header class="achdialoghead"><h2 id="achTitle">Досягнення</h2><button type="button" class="iconbtn" aria-label="Закрити" onclick="closeAchievements()">'+uiIcon('close')+'</button></header><div class="achdialogbody">'+profileBadge()+body+'<div class="achimport"><small>Колекція зберігається локально та входить у резервну копію. Частина нагород визначається за наявними записами; решта оновлюється з файлу таблиці.</small><button type="button" class="primary" onclick="$(\'achFile\').click()">'+(a?'Оновити колекцію з JSON':'Імпортувати колекцію')+'</button><input type="file" id="achFile" hidden accept=".json,application/json" onchange="importAchievements(this)"></div></div>';
   el.scrollTop=scroll;
 }
 function viewAchievementInbox(){
@@ -90,7 +90,7 @@ function viewAchievementInbox(){
   renderAchievementDialog();
   if(a?.unread.length){a.unread=[];save();updateAchievementUI()}
 }
-function openAchievements(){let el=$('achDialog');evaluateAchievements();if(useCats())showCats();else viewAchievementInbox();if(!el.open){if(typeof el.showModal==='function')el.showModal();else el.setAttribute('open','')}updateAchievementUI()}
+function openAchievements(){clearTimeout(rewardTimer);if($('rewardBanner'))$('rewardBanner').innerHTML='';let el=$('achDialog');evaluateAchievements();if(useCats())showCats();else viewAchievementInbox();if(!el.open){if(typeof el.showModal==='function')el.showModal();else el.setAttribute('open','')}updateAchievementUI()}
 function closeAchievements(){let el=$('achDialog');if(typeof el.close==='function')el.close();else el.removeAttribute('open')}
 async function importAchievements(el){
   try{
@@ -98,4 +98,39 @@ async function importAchievements(el){
     let data=JSON.parse(await el.files[0].text()),items=validatedAchievements(data),old=achievementState();
     s.achievements=mergeAchievements(items,old);evaluateAchievements();save();viewAchievementInbox();updateAchievementUI();
   }catch(e){alert('Не вдалося імпортувати досягнення: '+e.message);el.value=''}
+}
+
+// This milestone belongs to the profile, independently of the active collection.
+function profileBadge(){
+  if(!s.onboarded)return '';
+  return `<button class="profile-badge" onclick="showProfileAward(true)">
+    ${uiIcon('trophy')}<span><small>ПЕРШЕ ДОСЯГНЕННЯ</small><b>Профіль створено</b></span>${uiIcon('chevron')}
+  </button>`;
+}
+function showProfileAward(replay=false){
+  const dialog=$('achDialog');
+  const kitten=useCats();
+  const rays=Array.from({length:16},(_,i)=>`<i style="--angle:${i*22.5}deg;--delay:${i%4*45}ms"></i>`).join('');
+  dialog.innerHTML=`<section class="award-screen">
+    <button class="iconbtn award-close" aria-label="Закрити" onclick="closeAchievements()">${uiIcon('close')}</button>
+    <div class="award-kicker">${uiIcon('trophy')} ПЕРШЕ ДОСЯГНЕННЯ</div>
+    <div class="award-orbit" aria-hidden="true">${rays}<div class="award-art">${kitten?catArt('pixel'):uiIcon('trophy')}</div></div>
+    <h2 id="achTitle">Профіль створено!</h2>
+    <p>${kitten?'Піксель тепер у твоїй команді.':'Твій щоденник готовий.'}</p>
+    ${kitten?'<div class="award-quote">«Я вже тут. Де моя коробка?»</div>':''}
+    <button class="primary wide" onclick="openAchievements()">${replay?'До колекції':'Відкрити колекцію'} →</button>
+    <button class="wide subtle" onclick="closeAchievements()">До щоденника</button>
+  </section>`;
+  dialog.scrollTop=0;
+  if(!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','')}
+  dialog.querySelector('.primary')?.focus?.();
+}
+let rewardTimer;
+function awardBanner(id){
+  const cat=cats.find(x=>x[0]===id);
+  const el=$('rewardBanner');
+  if(!el||!cat||$('achDialog')?.open)return;
+  clearTimeout(rewardTimer);
+  el.innerHTML=`<button onclick="openAchievements()">${catArt(id)}<span><small>НОВЕ ДОСЯГНЕННЯ</small><b>${cat[1]} у команді!</b></span>${uiIcon('chevron')}</button>`;
+  rewardTimer=setTimeout(()=>el.innerHTML='',4400);
 }
