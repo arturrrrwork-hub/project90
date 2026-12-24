@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="uk"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101113">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png">
+<title>FT / UAH</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--lime:#c0ff38;--dim:#b3b6bc;--line:#37393e}
+body{margin:0;background:#101113;color:#fafafc;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(100%,480px);margin:auto;height:100dvh;min-height:calc(610px + env(safe-area-inset-top) + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:clamp(7px,1.4vh,16px);padding:calc(8px + env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom))}
+header,.row,.step,article{display:flex;align-items:center;justify-content:space-between;gap:8px}
+strong{font-size:21px;letter-spacing:-1px;font-weight:900}i,b.accent,#result,#status.ready{color:var(--lime)}
+button,input{font:inherit;color:inherit;border:none;border-radius:12px;padding:0 12px;background:#25272b;min-height:44px;min-width:0}
+button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{filter:brightness(1.45);transform:scale(.97)}
+small,#status{font-size:12px;color:var(--dim)}
+#status{font-size:10px;display:block;margin-top:3px}
+#rate,#budget{font-size:14px;color:var(--lime)}
+#display{text-align:right;margin:auto 0;overflow-wrap:anywhere}
+#ft{font-size:clamp(35px,6.6vh,62px);letter-spacing:-2px;font-weight:650}
+#result{font-size:clamp(24px,4vh,38px);font-weight:550}
+#name{width:100%;background:transparent;border:1px solid var(--line)}
+input::placeholder{color:var(--dim)}
+.step{flex:none;gap:0;background:#25272b;border-radius:12px}
+.step button{width:44px;font-size:23px}
+.step span{min-width:34px;text-align:center}
+#summary{background:#1b1d20;border:1px solid var(--line);border-radius:16px;padding:12px}
+#basket{background:none;padding:0;width:100%;text-align:left}
+#total{font-size:21px;font-weight:700;text-align:right}
+#budget{background:none;padding:0;min-height:32px;text-align:left;width:100%}
+#preview{display:block;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+#keys{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:7px;flex:1;min-height:200px;max-height:360px}
+#keys button{font-size:27px;font-weight:550}
+#keys button:nth-child(10),#keys button:last-child{background:#1a1b1e;color:var(--dim);font-size:21px}
+.primary{background:var(--lime);color:#101113;font-weight:750;font-size:18px;min-height:54px;width:100%}
+.primary:disabled{opacity:.6}
+dialog{background:#191b1e;color:inherit;width:min(94%,450px);border:1px solid var(--line);border-radius:22px;padding:18px;max-height:85dvh}
+dialog::backdrop{background:#000b}
+h2{font-size:21px;margin:10px 0}
+label{display:block;margin:16px 0;color:var(--dim)}
+label input{display:block;margin-top:7px;width:100%;color:white}
+article{border-top:1px solid var(--line);padding:10px 0;touch-action:pan-y}
+article div:first-child{flex:1;overflow-wrap:anywhere}
+article small{display:block;margin-top:4px}
+.danger{color:#ff998b}
+#list{max-height:48dvh;overflow:auto}
+p{line-height:1.4}
+#warning:empty{display:none}
+</style>
+<main>
+<header><div><strong>FT <i>/</i> UAH</strong><span id="status">Підготовка офлайн…</span></div><button id="rate"></button></header>
+<div id="display"><div id="ft"></div><div id="result"></div></div>
+<div class="row"><input id="name" maxlength="40" placeholder="Назва (за бажанням)" aria-label="Назва товару"><div id="qty" class="step"></div></div>
+<section id="summary"><button id="basket" class="row"><div><b id="count"></b><br><small id="sum"></small></div><div id="total"></div></button>
+<button id="budget"></button><small id="preview"></small></section>
+<div id="keys"></div><button class="primary" id="add">＋ До кошика</button>
+<small class="danger" id="warning"></small>
+</main>
+<dialog id="cart"><header><h2>Кошик</h2><button aria-label="Закрити">✕</button></header>
+<div id="list"></div><p id="subtotal"></p><div class="row"><button id="reset" class="danger">Нова покупка</button><button id="back">До цін</button></div></dialog>
+<dialog id="settings"><header><h2 id="title"></h2><button aria-label="Закрити">✕</button></header>
+<form><div id="exchange"><small>Введи суму чека й списання з картки або вкажи, скільки гривень коштують 100 Ft.</small>
+<label>Сума чека, Ft<input inputmode="numeric" id="receipt"></label>
+<label>Списано, ₴<input inputmode="decimal" id="paid"></label></div>
+<label id="limitLabel">Бюджет, ₴ (0 — без обмежень)<input inputmode="decimal" id="limit"></label>
+<p id="error" class="danger"></p><button class="primary">Зберегти</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id), key='ftuah.v1'
+let data={items:[],huf:100,uah:12,budget:0,custom:false}, price='',qty=1,mode
+try{Object.assign(data,JSON.parse(localStorage.getItem(key)))}catch{}
+const fmt=(n,d=0)=>n.toLocaleString('uk-UA',{minimumFractionDigits:d,maximumFractionDigits:d})
+const money=n=>fmt(n,2)+' ₴',convert=n=>n*data.uah/data.huf
+const sum=()=>data.items.reduce((s,x)=>s+x.price*x.qty,0)
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(data))}catch{$('warning').textContent='Телефон не зберіг зміни. Не закривай застосунок.'}
+ render()
+}
+function step(el,n,change){
+ el.innerHTML='<button aria-label="Зменшити">−</button><span>'+n+'</span><button aria-label="Збільшити">+</button>'
+ el.firstChild.onclick=()=>change(Math.max(1,n-1))
+ el.lastChild.onclick=()=>change(Math.min(999,n+1))
+}
+function render(){
+ const total=sum(),current=+price*qty,left=data.budget-convert(total)
+ $('rate').textContent=(data.custom?'':'≈ ')+'100 Ft · '+fmt(convert(100),2)+' ₴  ⚙'
+ $('ft').textContent=fmt(+price)+' Ft'
+ $('result').textContent='≈ '+money(convert(current))+(qty>1?' за '+qty+' шт.':'')
+ step($('qty'),qty,n=>{qty=n;render()})
+ $('count').textContent='Кошик · '+data.items.reduce((s,x)=>s+x.qty,0)+' шт.'
+ $('sum').textContent=fmt(total)+' Ft'
+ $('total').textContent=money(convert(total))+' ›'
+ $('budget').textContent=data.budget?(left<-.005?'Понад бюджет на ':'Залишилось ')+money(Math.abs(left)):'＋ Встановити бюджет'
+ $('budget').style.color=left<-.005&&data.budget?'#ff998b':''
+ $('preview').textContent=current?'Після додавання  ·  '+money(convert(total+current)):'Введи ціну у форинтах'
+ $('preview').style.color=data.budget&&convert(current)>left+.005?'#ff998b':''
+ $('add').disabled=!current
+}
+for(const k of '123456789C0⌫'){
+ const btn=document.createElement('button');btn.textContent=k
+ btn.onclick=()=>{if(k==='C'){price='';qty=1;$('name').value=''}
+ else if(k==='⌫')price=price.slice(0,-1)
+ else if(price.length<8&&(price||k!=='0'))price+=k
+ render()}
+ $('keys').append(btn)
+}
+$('add').onclick=()=>{
+ if(!+price)return
+ data.items.unshift({name:$('name').value.trim(),price:+price,qty})
+ price='';qty=1;$('name').value='';save()
+}
+function cart(){
+ const list=$('list')
+ list.textContent=data.items.length?'':'Кошик порожній'
+ data.items.forEach((item,i)=>{
+ const el=document.createElement('article')
+ el.innerHTML='<div><b></b><small></small></div><div class="step"></div><button aria-label="Видалити" class="danger">✕</button>'
+ el.querySelector('b').textContent=item.name||fmt(item.price)+' Ft'
+ el.querySelector('small').textContent=(item.name?fmt(item.price)+' Ft · ':'')+money(convert(item.price*item.qty))
+ step(el.children[1],item.qty,n=>{item.qty=n;save();cart()})
+ const remove=()=>{data.items.splice(i,1);save();cart()}
+ el.lastChild.onclick=remove
+ let start
+ el.ontouchstart=e=>start=e.touches[0]
+ el.ontouchend=e=>{let end=e.changedTouches[0];if(start&&start.clientX-end.clientX>80&&Math.abs(start.clientY-end.clientY)<35){e.preventDefault();remove()}}
+ list.append(el)
+ })
+ $('subtotal').textContent=fmt(sum())+' Ft  ·  '+money(convert(sum()))
+ $('reset').disabled=!data.items.length
+}
+$('basket').onclick=()=>{cart();$('cart').showModal()}
+$('reset').onclick=()=>{if(confirm('Очистити кошик? Курс і бюджет залишаться.')){data.items=[];$('keys').children[9].click();save();$('cart').close()}}
+$('back').onclick=()=>$('cart').close()
+document.querySelectorAll('dialog header button').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+for(const id of ['rate','budget'])$(id).onclick=()=>{
+ mode=id;$('title').textContent=id==='rate'?'Курс картки':'Бюджет покупки'
+ $('exchange').hidden=id!=='rate';$('limitLabel').hidden=id==='rate'
+ $('receipt').value=data.huf;$('paid').value=data.uah;$('limit').value=data.budget||''
+ $('error').textContent='';$('settings').showModal()
+}
+document.querySelectorAll('dialog input').forEach(el=>el.onfocus=()=>el.select())
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ const num=id=>{const s=$(id).value.trim().replace(',','.');return /^\d{1,9}(\.\d{1,6})?$/.test(s)?Number(s):NaN}
+ if(mode==='rate'){
+ const h=num('receipt'),u=num('paid')
+ if(!(Number.isInteger(h)&&h>0&&u>0))return $('error').textContent='Вкажи цілу суму у Ft і додатну суму у гривнях.'
+ Object.assign(data,{huf:h,uah:u,custom:true})
+ }else{
+ const b=$('limit').value.trim()?num('limit'):0
+ if(!(b>=0))return $('error').textContent='Перевір суму бюджету.'
+ data.budget=Math.round(b*100)/100
+ }
+ save();$('settings').close()
+}
+render()
+async function offline(){
+ const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./'})
+ if(!reg.active)await new Promise((ok,fail)=>{let w=reg.installing||reg.waiting;if(!w)return fail();w.onstatechange=()=>{if(w.state==='activated')ok();if(w.state==='redundant')fail()}})
+ $('status').textContent='● Офлайн готово';$('status').className='ready'
+}
+offline().catch(()=>{$('status').textContent='Офлайн не підтверджено'})
+</script></html>
