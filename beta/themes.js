@@ -41,6 +41,7 @@ function themeTokens(theme){
 }
 function applyScheme(id,persist=true){
   if(!Object.hasOwn(schemes,id))id='acid';
+  const changed=activeScheme!==id;
   activeScheme=id;
   const root=document.documentElement,theme=schemes[id];
   root.dataset.scheme=id;
@@ -48,6 +49,7 @@ function applyScheme(id,persist=true){
   root.style.colorScheme=theme.light?'light':'dark';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme.base[0]);
   document.querySelectorAll('[data-palette]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.palette===id)));
+  if(persist&&changed&&typeof catEvent==='function'&&s.onboarded)catEvent('theme');
   if(persist)try{localStorage.setItem(schemeKey,id)}catch{notify('Тема діятиме до закриття сторінки')}
 }
 function themePicker(){

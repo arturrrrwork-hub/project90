@@ -24,6 +24,12 @@ function checkedJournal(raw){
   if(x.workouts!=null&&(!rows(x.workouts)||!x.workouts.every(v=>dayPattern.test(v.date)&&typeof v.name==='string'&&Number.isInteger(v.minutes)&&v.minutes>0&&v.minutes<=1440&&typeof v.id==='string')))throw Error();
   if(x.tracking!=null&&(!Object.keys(trackers).every(k=>typeof x.tracking[k]==='boolean')||!Object.values(x.tracking).some(Boolean)))throw Error();
   if(x.profile!=null&&(typeof x.profile!=='object'||Array.isArray(x.profile)||typeof (x.profile.birth??'')!=='string'))throw Error();
+  if(x.cats!=null){
+    const c=x.cats,known=id=>cats.some(t=>t[0]===id);
+    if(!c.earned||!known(c.avatar)||!c.earned[c.avatar]||!Array.isArray(c.unread)||
+       !c.unread.every(id=>known(id)&&c.earned[id])||
+       !Object.entries(c.earned).every(([id,d])=>known(id)&&dayPattern.test(d)))throw Error();
+  }
   x.onboarded=true;
   x.nickname=String(x.nickname||'').slice(0,32);
   return x;

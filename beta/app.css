@@ -178,3 +178,31 @@ button.scheme[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0
 .scheme-water i{height:3px;width:54%;background:linear-gradient(90deg,var(--blue) 65%,var(--border) 65%)}
 .scheme-water b{font:700 12px var(--mono);border:1px solid var(--blue);padding:0 6px}
 @media(min-width:530px){.scheme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Collectible avatars */
+.cat-art{display:block;width:52px;height:auto;flex:none;filter:drop-shadow(0 2px 0 #0002)}
+.achbutton .cat-art{width:32px}
+.cat-intro,.cat-focus,.cat-progress{display:flex;align-items:center;gap:12px}
+.cat-intro,.cat-focus{background:var(--wash);padding:12px;border:1px solid var(--outline)}
+.cat-intro small,.cat-notice small{line-height:1.4}
+.cat-intro .cat-art{width:62px}
+.cat-progress{font:800 16px var(--mono);color:var(--accent);margin-bottom:12px}
+.cat-progress .bar{flex:1;margin:0}
+.cat-focus{min-height:154px}
+button.cat-pet{padding:0;background:transparent;border:0;min-width:0;flex:none}
+.cat-pet .cat-art{width:clamp(72px,24vw,128px)}
+.cat-pet:active .cat-art{transform:translateY(3px) scale(.93)}
+.cat-focus h3{margin:2px 0;font-size:21px}
+.cat-focus small{color:var(--accent);font:700 11px var(--mono);letter-spacing:1px}
+.cat-focus p,.cat-help{font-size:13px;line-height:1.4;margin:6px 0}
+button.cat-pin{font-size:12px;padding:7px;min-height:40px;color:var(--accent);border-color:var(--outline)}
+.cat-pin:disabled{opacity:1;color:var(--muted);background:transparent;border:0;padding:0;text-align:left}
+.cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.cat-grid button{flex-direction:column;position:relative;display:flex;gap:1px;align-items:center;min-width:0;padding:6px 2px;font-size:12px;background:var(--card)}
+.cat-grid button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--wash)}
+.cat-grid i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.cat-help{margin:12px 0 16px}
+@media(prefers-reduced-motion:no-preference){
+ .cat-notice .cat-art,.cat-pet:not(:disabled) .cat-art{animation:cat-arrive .42s ease-out}
+ @keyframes cat-arrive{0%{transform:translateY(6px) scale(.8)}60%{transform:translateY(-3px) scale(1.05)}100%{transform:none}}
+}

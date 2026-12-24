@@ -4,9 +4,9 @@ function achievementState(){let a=s.achievements;return a&&Array.isArray(a.items
 function achievementIcon(locked=false){return uiIcon(locked?'lock':'trophy')}
 function achievementMedalIcon(x,locked){if(locked)return achievementIcon(true);let t=(x.name+' '+x.condition).toLowerCase();let icon=/тоннаж|тренуван|вправ|навантаженн|розминк|технік/.test(t)?'dumbbell':/зважуван|середні ваги|стабільна вага/.test(t)?'weight':/чистої води|напоїв|водою|склян|гідро/.test(t)?'water':/сон|відновлен|відпочин/.test(t)?'moon':/прогулянок|прогулянки/.test(t)?'steps':/харчуван|прийом|снідан|обід|вечер|кухн|продукт|гарнір|овоч|фрукт|бобов|білк|рибою/.test(t)?'food':/закупівл|бюджет|список|витрат/.test(t)?'stock':/днів|тижн|огляд|журнал|запис/.test(t)?'calendar':'trophy';return uiIcon(icon)}
 function achievementRarity(r){return {'Звичайна':'var(--muted)','Незвичайна':'var(--accent)','Рідкісна':'var(--blue)','Епічна':'var(--carbs)','Легендарна':'var(--fat)'}[r]||'var(--muted)'}
-function achievementStats(){let a=achievementState();if(!a)return {total:0,earned:0,unread:0};let earned=a.items.filter(x=>x.status==='Отримано');let ids=new Set(earned.map(x=>x.id));return {total:a.items.length,earned:earned.length,unread:a.unread.filter(id=>ids.has(id)).length}}
-function achievementButtonHTML(){let st=achievementStats();return achievementIcon()+(st.unread?'<span class="achbadge">'+st.unread+'</span>':st.total?'<span>'+st.earned+'/'+st.total+'</span>':'')}
-function achievementNoticeHTML(){let st=achievementStats();if(!st.unread)return '';return '<button class="achnotice" onclick="openAchievements()">'+achievementIcon()+'<span><b>Нові досягнення · '+st.unread+'</b><small>Відкрити колекцію</small></span>'+uiIcon('chevron')+'</button>'}
+function achievementStats(){if(useCats())return catStats();let a=achievementState();if(!a)return {total:0,earned:0,unread:0};let earned=a.items.filter(x=>x.status==='Отримано');let ids=new Set(earned.map(x=>x.id));return {total:a.items.length,earned:earned.length,unread:a.unread.filter(id=>ids.has(id)).length}}
+function achievementButtonHTML(){let st=achievementStats();return (useCats()?catArt(s.cats?.avatar||'pixel'):achievementIcon())+(st.unread?'<span class="achbadge">'+st.unread+'</span>':st.total?'<span>'+st.earned+'/'+st.total+'</span>':'')}
+function achievementNoticeHTML(){if(useCats())return catNotice();let st=achievementStats();if(!st.unread)return '';return '<button class="achnotice" onclick="openAchievements()">'+achievementIcon()+'<span><b>Нові досягнення · '+st.unread+'</b><small>Відкрити колекцію</small></span>'+uiIcon('chevron')+'</button>'}
 function updateAchievementUI(){
   let st=achievementStats(),el=$('achButton'),notice=$('achNotice');
   if(el){el.classList.toggle('achnew',st.unread>0);el.innerHTML=achievementButtonHTML();el.setAttribute('aria-label','Досягнення'+(st.unread?', нових: '+st.unread:''))}
@@ -62,7 +62,7 @@ function localAchievementUnlocks(a,m,today){
   return added;
 }
 function evaluateAchievements(){
-  if(hideNutrition())return [];let a=achievementState();if(!a)return [];
+  if(useCats())return scanCats();let a=achievementState();if(!a)return [];
   let added=localAchievementUnlocks(a,achievementMetrics(s,foodDay()),day());
   if(added.length)save();return added;
 }
@@ -90,7 +90,7 @@ function viewAchievementInbox(){
   renderAchievementDialog();
   if(a?.unread.length){a.unread=[];save();updateAchievementUI()}
 }
-function openAchievements(){if(hideNutrition())return;let el=$('achDialog');evaluateAchievements();viewAchievementInbox();if(!el.open){if(typeof el.showModal==='function')el.showModal();else el.setAttribute('open','')}updateAchievementUI()}
+function openAchievements(){let el=$('achDialog');evaluateAchievements();if(useCats())showCats();else viewAchievementInbox();if(!el.open){if(typeof el.showModal==='function')el.showModal();else el.setAttribute('open','')}updateAchievementUI()}
 function closeAchievements(){let el=$('achDialog');if(typeof el.close==='function')el.close();else el.removeAttribute('open')}
 async function importAchievements(el){
   try{

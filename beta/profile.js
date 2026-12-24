@@ -53,8 +53,9 @@ function profilePreview(form){
 function welcome(){
   $('nav').hidden=true;
   $('app').innerHTML=`<section class="welcome">
-    <div class="brand">▰ PROJECT 90 <small>3.5 BETA</small></div>
+    <div class="brand">▰ PROJECT 90 <small>3.6 BETA</small></div>
     <h1>Твій профіль</h1>
+    <div class="cat-intro">${catArt('pixel')}<div><b>Це Піксель</b><small>Відкрий щоденник, і він стане першим котом у твоїй колекції.</small></div></div>
     <p>Особисті дані можна пропустити. Усе зберігається на цьому пристрої.</p>
     <details><summary>Оформлення</summary>${themePicker()}</details>
     ${transferPanel()}
