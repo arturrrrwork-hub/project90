@@ -1,6 +1,6 @@
 function render(){if(!s.onboarded)return welcome();$("nav").hidden=false;migrateProfileSettings();if(hideNutrition())portionMode='g';document.body.classList.toggle('journal-mode',hideNutrition());evaluateAchievements();let t=totals(date);$('nav').innerHTML=[[0,'Сьогодні'],[1,'Їжа'],[3,'Статистика'],[5,'Меню']].filter(([i])=>s.tracking.food||i===0||i===3||i===5).map(([i,n])=>'<button '+((tab===i||i===5&&[2,4].includes(tab))?'class="active" aria-current="page"':'')+' onclick="go('+i+')">'+uiIcon(['home','food','box','chart','stock','settings'][i])+'<span>'+n+'</span>'+(i===1&&draft.length?'<i class="navcount">'+draft.length+'</i>':'')+'</button>').join('');$('nav').style.gridTemplateColumns='repeat('+(s.tracking.food?4:3)+',minmax(0,1fr))';let h=headerHTML()+('<div id="achNotice" aria-live="polite">'+achievementNoticeHTML()+'</div>');if(tab===0||tab===1)h+=dayStrip();
 if(!hideNutrition()&&[0,1,3].includes(tab)&&s.food.some(x=>x.noNutrition&&(tab===3||x.date===date)))h+='<p class="card">Підсумки КБЖВ неповні. Є записи без даних з етикетки.</p>';
-if(tab===0)h+=homeSections(t)+copyReminder();if(tab===1)h+=(hideNutrition()?'':'<details class="card compact"><summary>КБЖВ з урахуванням страви</summary><div class="forecast" id="forecast">'+forecastHTML()+'</div></details>')+recipePanel()+mealPanel();if(tab===2){h+=`<button class="primary wide" onclick="productDialog()">${uiIcon('plus')} Новий продукт</button><div class="sectiontitle"><h2>Каталог</h2><small id="catalogCount">${s.products.length} прод.</small></div><div class="searchwrap">${uiIcon('search')}<input id="catalogSearch" placeholder="Пошук продукту" oninput="filterCatalog()"></div><select id="catalogCategory" onchange="filterCatalog()">${categoryOptions()}</select>${sortedProducts().map(p=>`<div class="card product" data-category="${esc(productCategory(p))}" data-name="${esc(p.name.toLowerCase())}"><div class="producthead"><div class="foodicon">${uiIcon(foodIcon(p))}</div><div><b>${esc(p.name)}</b><small class="block">${esc(productCategory(p))}${p.portionSize?' · '+p.portionSize+' '+esc(p.unit||'г'):''}</small></div><span class="productkcal">${p.noNutrition?'Немає даних':fmt(p.k)+'<small>ккал</small>'}</span></div><div class="macrochips" ${p.noNutrition?'hidden':''}><span class="protein">Б ${fmt(p.p)}</span><span class="fat">Ж ${fmt(p.f)}</span><span class="carbs">В ${fmt(p.c)}</span><small>на 100 ${esc(p.unit||'г')}</small></div><div class="row productactions"><button onclick="productDialog('${p.id}')">${uiIcon('edit')} Редагувати</button><button class="danger" onclick="window.remove('products','${p.id}')">Видалити</button></div></div>`).join('')}`};if(tab===4)h+=stockPanel();if(tab===3){h+=personalStats()}if(tab===5)h+=menuHTML();$('app').innerHTML=h;if(tab===1){$('portionMode').value=portionMode;portionRefresh();if(pickerOpen)filterMealProducts(mealQuery)}if(tab===2){$('catalogSearch').value=catalogQuery;$('catalogCategory').value=catalogFilter;filterCatalog()}updateSyncPill()}
+if(tab===0)h+=homeSections(t)+copyReminder();if(tab===1)h+=(hideNutrition()?'':'<details class="card compact"><summary>КБЖВ з урахуванням страви</summary><div class="forecast" id="forecast">'+forecastHTML()+'</div></details>')+recipePanel()+mealPanel();if(tab===2){h+=`<button class="primary wide" onclick="productDialog()">${uiIcon('plus')} Новий продукт</button><div class="sectiontitle"><h2>Каталог</h2><small id="catalogCount">${s.products.length} прод.</small></div><div class="searchwrap">${uiIcon('search')}<input id="catalogSearch" placeholder="Пошук продукту" oninput="filterCatalog()"></div>${lookupButton('catalog')}<select id="catalogCategory" onchange="filterCatalog()">${categoryOptions()}</select>${sortedProducts().map(p=>`<div class="card product" data-category="${esc(productCategory(p))}" data-name="${esc(p.name.toLowerCase())}" data-code="${esc(p.offCode||'')}"><div class="producthead"><div class="foodicon">${uiIcon(foodIcon(p))}</div><div><b>${esc(p.name)}</b><small class="block">${esc(productCategory(p))}${p.portionSize?' · '+p.portionSize+' '+esc(p.unit||'г'):''}</small></div><span class="productkcal">${p.noNutrition?'Немає даних':fmt(p.k)+'<small>ккал</small>'}</span></div><div class="macrochips" ${p.noNutrition?'hidden':''}><span class="protein">Б ${fmt(p.p)}</span><span class="fat">Ж ${fmt(p.f)}</span><span class="carbs">В ${fmt(p.c)}</span><small>на 100 ${esc(p.unit||'г')}</small></div><div class="row productactions"><button onclick="productDialog('${p.id}')">${uiIcon('edit')} Редагувати</button><button class="danger" onclick="window.remove('products','${p.id}')">Видалити</button></div></div>`).join('')}`};if(tab===4)h+=stockPanel();if(tab===3){h+=personalStats()}if(tab===5)h+=menuHTML();$('app').innerHTML=h;if(tab===1){$('portionMode').value=portionMode;portionRefresh();if(pickerOpen)filterMealProducts(mealQuery)}if(tab===2){$('catalogSearch').value=catalogQuery;$('catalogCategory').value=catalogFilter;filterCatalog()}updateSyncPill()}
 
 function go(i){if(i===3)catEvent("stats");let changed=tab!==i;tab=i;edit=null;pickerOpen=false;mealQuery='';if(changed){catalogQuery='';catalogFilter='';stockEdit=null;stockQuery=''}render();if(changed){scrollTo(0,0);try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)$('app').animate([{opacity:.72,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:160,easing:'ease-out'})}catch{}}}
 
@@ -25,7 +25,7 @@ function updateSyncPill(){
  pill.textContent=navigator.onLine?'На пристрої':'Офлайн';
  pill.title=offlineStatus;
 }
-function headerHTML(){let title=['Сьогодні','Харчування','Каталог','Статистика','Запаси','Меню'][tab],st=achievementStats();return '<header class="topbar achhead"><div class="brand"><span class="brandmark" aria-hidden="true">▰</span> PROJECT<span>90</span><small>3.9 β</small></div><h1>'+title+'</h1>'+('<button id="achButton" class="achbutton '+(st.unread?'achnew':'')+'" aria-label="Досягнення'+(st.unread?', нових: '+st.unread:'')+'" onclick="openAchievements()">'+achievementButtonHTML()+'</button>')+'<button id="syncPill" class="syncpill" onclick="showCopies()"></button></header>'}
+function headerHTML(){let title=['Сьогодні','Харчування','Каталог','Статистика','Запаси','Меню'][tab],st=achievementStats();return '<header class="topbar achhead"><div class="brand"><span class="brandmark" aria-hidden="true">▰</span> PROJECT<span>90</span><small>4.0 β</small></div><h1>'+title+'</h1>'+('<button id="achButton" class="achbutton '+(st.unread?'achnew':'')+'" aria-label="Досягнення'+(st.unread?', нових: '+st.unread:'')+'" onclick="openAchievements()">'+achievementButtonHTML()+'</button>')+'<button id="syncPill" class="syncpill" onclick="showCopies()"></button></header>'}
 function dayStrip(){let current=foodDay(),isCurrent=date===current;return '<div class="daystrip"><button class="iconbtn" aria-label="Попередній день" onclick="chooseDate(shiftDay(date,-1))">'+uiIcon('left')+'</button><label class="daydate"><small>'+(isCurrent?'Сьогодні':'Історія')+'</small><input aria-label="Харчовий день" type="date" value="'+esc(date)+'" onchange="chooseDate(this.value)"></label><button class="iconbtn" aria-label="Наступний день" onclick="chooseDate(shiftDay(date,1))" '+(date>=current?'disabled':'')+'>'+uiIcon('chevron')+'</button></div>'+(!isCurrent?'<button class="todaylink" onclick="chooseDate(foodDay())">Повернутися до поточного дня</button>':'')+(tab===0&&current!==localParts().date?'<button class="todaylink" onclick="newDay()">Почати новий день</button>':'')}
 function macroTile(k,v){let g=s.goals[k],pct=Math.min(100,Math.max(0,v/g*100)),cl={p:'protein',f:'fat',c:'carbs'}[k];return '<div class="macrotile '+cl+'"><small>'+labels[k]+'</small><b>'+fmt(v)+'<small> г</small></b><div class="bar"><i style="width:'+pct+'%"></i></div><small>з '+g+' г</small></div>'}
 function dashboardHTML(t){let goal=s.goals.k,pct=Math.min(100,Math.max(0,t.k/goal*100)),w=s.goals.w,wp=Math.min(100,Math.max(0,t.w/w*100));let last=dailyWeights().at(-1);let ring='<div class="calring" style="--progress:'+pct+'%"><div class="ringinside"><small>Виконано</small><b>'+Math.round(t.k/goal*100)+'%</b></div></div>';return '<section class="card hero"><div class="sectiontitle"><small class="eyebrow">Енергія дня</small><small>Ціль '+goal+' ккал</small></div><div class="energyrow"><div><div class="big">'+fmt(t.k)+' <small>ккал</small></div><p class="remaining">'+(t.k>goal?'Понад орієнтир '+fmt(t.k-goal):'Залишилось '+fmt(goal-t.k))+' ккал</p></div>'+ring+'</div><div class="macrogrid">'+['p','f','c'].map(k=>macroTile(k,t[k])).join('')+'</div><button class="primary wide" onclick="go(1)">'+uiIcon('plus')+' Додати їжу</button></section>'+(s.tracking.water?'<section class="card watercard"><div class="sectiontitle"><h2>'+uiIcon('water')+' Вода</h2><small>Чиста вода</small></div><div class="waterrow"><div><div class="waternum">'+fmt(t.w)+' <small>/ '+w+' мл</small></div><div class="bar"><i style="width:'+wp+'%"></i></div><small>'+ (t.w>=w?'Ціль досягнута':'Залишилось '+fmt(w-t.w)+' мл')+'</small></div><button class="wateradd" onclick="water(250)">'+uiIcon('plus')+' 250 мл</button></div><button class="subtle" onclick="undoWater()">Скасувати останню</button></section>':'')+(s.tracking.weight?'<button class="card weighttile" onclick="openWeight()"><div class="foodicon">'+uiIcon('weight')+'</div><div><small>Остання вага</small><b>'+ (last?fmt(last.kg)+' кг':'Не записано')+'</b></div><span><small>'+goalWeightLabel()+'</small>'+uiIcon('chevron')+'</span></button>':'')}
@@ -84,26 +84,31 @@ function personalStats(){
 
 function openWeight(){go(3);$('weightEntry')?.scrollIntoView()}
 function menuHTML(){
- return (s.tracking.food?`<div class="menuTools"><button onclick="go(2)">${uiIcon('box')} Каталог</button><button onclick="go(4)">${uiIcon('stock')} Запаси</button></div><button class="wide primary" onclick="productDialog()">+ Новий продукт</button>`:'')+
- '<button class="wide trophyLink" onclick="openAchievements()">'+achievementButtonHTML()+' Досягнення</button>'+daySettingsHTML()+copiesHTML()+transferPanel()
+ return (s.tracking.food?`<div class="menuTools"><button onclick="go(2)">${uiIcon('box')} Каталог</button><button onclick="go(4)">${uiIcon('stock')} Запаси</button></div><button class="wide primary" onclick="productDialog()">+ Новий продукт</button>${lookupButton('menu')}`:'')+
+ '<button class="wide trophyLink" onclick="openAchievements()">'+achievementButtonHTML()+' Досягнення</button>'+daySettingsHTML()+lookupSettings()+copiesHTML()+transferPanel()
 }
-function productDialog(id){
- const p=s.products.find(x=>x.id===id)||{},fromMeal=tab===1;
- const name=p.name||(fromMeal?mealQuery:tab===2?catalogQuery:'').trim();
+function productDialog(id,prefill=null,imported=false){
+ const p=s.products.find(x=>x.id===id)||prefill||{},fromMeal=tab===1;
+ const name=prefill?p.name||'':p.name||(fromMeal?mealQuery:tab===2?catalogQuery:'').trim();
  const unit=p.unit||(category(name)==='Напої'?'мл':'г');
  const box=document.createElement('dialog');
  box.id='newFood';box.setAttribute('aria-labelledby','newFoodTitle');
  const number=(key,label,val)=>`<label>${label}<input name="${key}" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(val??'')}"></label>`;
  const optional=hideNutrition()&&(!id||p.noNutrition);
+ const fromOff=p.source==='openfoodfacts'&&!!lookupBarcode(p.offCode);
+ const attribution=fromOff?'<small class="block lookupCredit">Дані <a href="https://world.openfoodfacts.org/product/'+esc(p.offCode)+'" target="_blank" rel="noopener noreferrer">Open Food Facts</a> · ODbL. Звір з упаковкою.</small>':'';
+ const omitButton=optional&&imported?'<button type="button" class="subtle wide" id="skipNutrition">Пропустити КБЖВ</button>':'';
  box.innerHTML=`<form>
- <div class="sectiontitle"><h2 id="newFoodTitle">${id?'Редагувати продукт':'Новий продукт'}</h2><button type="button" aria-label="Закрити" onclick="this.closest('dialog').close()">${uiIcon('close')}</button></div>
+ <div class="sectiontitle"><h2 id="newFoodTitle">${id?'Редагувати продукт':imported?'Перевір продукт':'Новий продукт'}</h2><button type="button" aria-label="Закрити" onclick="this.closest('dialog').close()">${uiIcon('close')}</button></div>
+ ${attribution}
  <label>Назва<input name="name" required placeholder="Наприклад, йогурт" value="${esc(name)}" ${name?'':'autofocus'}></label>
  <div class="unitRow"><label>Одиниця<select name="unit"><option>г</option><option ${unit==='мл'?'selected':''}>мл</option></select></label>
- <label>Порція · за бажанням<input name="portionSize" placeholder="Наприклад, 150" inputmode="decimal" value="${esc(p.portionSize??'')}"></label></div>
+ <label>${imported&&p.portionName==='Упаковка'?'Упаковка · можна змінити':'Порція · за бажанням'}<input name="portionSize" placeholder="Наприклад, 150" inputmode="decimal" value="${esc(p.portionSize??'')}"></label></div>
  <details ${optional?'':'open'} class="labelInfo"><summary>З етикетки на 100 <span id="labelUnit">${unit}</span>${optional?' · за бажанням':''}</summary>
  <div class="pair">${['k','p','f','c'].map(k=>number(k,k==='k'?'Ккал':labels[k]+', г',p.noNutrition?'':p[k])).join('')}</div>
- <small>Якщо на етикетці нуль, введи 0.</small></details>
+ <small>${imported?'Перевір, що значення відповідають саме 100 г або 100 мл продукту в упаковці. Заповни відсутні поля.':'Якщо на етикетці нуль, введи 0.'}</small></details>${omitButton}
  <details><summary>Категорія та інші порції</summary>
+ <label>Штрихкод · за бажанням<input name="offCode" inputmode="numeric" autocomplete="off" value="${esc(p.offCode||'')}" placeholder="Цифри з етикетки"></label>
  <label>Категорія<input name="category" list="categories" value="${esc(p.category||'')}" placeholder="Визначити автоматично"></label>
  <datalist id="categories">${[...new Set(s.products.map(productCategory))].map(c=>'<option value="'+esc(c)+'">').join('')}</datalist>
  <label>Назва порції<input name="portionName" placeholder="Чашка, упаковка" value="${esc(p.portionName||'')}"></label>
@@ -112,6 +117,7 @@ function productDialog(id){
  document.body.append(box);box.onclose=()=>box.remove();box.showModal();
  const form=box.querySelector('form'),fields=form.elements,error=form.querySelector('[role=alert]');
  fields.unit.onchange=()=>$('labelUnit').textContent=fields.unit.value;
+ if($('skipNutrition'))$('skipNutrition').onclick=()=>{for(const key of ['k','p','f','c'])fields.namedItem(key).value='';box.querySelector('.labelInfo').open=false};
  function fail(key,msg){
   const el=fields.namedItem(key);if(el.closest('details'))el.closest('details').open=true;
   el.focus();error.textContent=msg;
@@ -121,10 +127,13 @@ function productDialog(id){
   const dec=v=>/^\d*([.,]\d+)?$/.test(v)&&v?Number(v.replace(',','.')):NaN;
   const item={...p,id:id||uid(),name:get('name'),unit:get('unit'),portionName:get('portionName')};
   if(!item.name)return fail('name','Введи назву продукту.');
-  const existing=s.products.find(x=>x.id!==id&&norm(x.name)===norm(item.name));
+  item.offCode=lookupBarcode(get('offCode'));
+  if(get('offCode')&&!item.offCode)return fail('offCode','Введи 8, 12, 13 або 14 цифр.');
+  if(!item.offCode)delete item.offCode;
+  const existing=s.products.find(x=>x.id!==id&&(norm(x.name)===norm(item.name)||sameLookupCode(item.offCode,x.offCode)));
   if(existing){
    fail('name','Такий продукт уже є в каталозі.');
-   if(fromMeal){const btn=document.createElement('button');btn.type='button';btn.textContent='Вибрати наявний';btn.onclick=()=>{box.close();selectMealProduct(existing.id)};error.append(btn)}
+   const btn=document.createElement('button');btn.type='button';btn.textContent='Вибрати наявний';btn.onclick=()=>{box.close();lookupUseLocal(existing)};error.append(btn)
    return
   }
   item.category=get('category')||category(item.name);
@@ -143,7 +152,7 @@ function productDialog(id){
   if(!save()||!await lastWrite){s.products=old;form.inert=false;error.textContent='Не вдалося зберегти. Спробуй ще раз.';return}
   box.close();
   if(fromMeal){selectMealProduct(item.id);$('quantityArea').scrollIntoView({block:'nearest'});if(!item.portionSize)$('mealGrams').focus()}
-  else if(tab===4){
+  else if(tab===4&&document.querySelector('#stockEditor [name=pid]')){
    const select=document.querySelector('#stockEditor [name=pid]');
    const qty=select.form.elements.qty,amount=qty.value;
    select.add(new Option(item.name,item.id,true,true));select.value=item.id;

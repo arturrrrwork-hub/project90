@@ -268,3 +268,25 @@ main .watercard{padding:12px 14px}
 main .producthead b{overflow-wrap:anywhere}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pickerResults:not([hidden]):has(.createHere) + .fallbackCreate{display:none} #newFood .sectiontitle button{min-width:44px} #newFood .sectiontitle h2{margin:0} #newFood input{min-width:0;width:100%}
+
+/* Optional Open Food Facts lookup. No change to local catalogue or journal layout. */
+.lookupButton{width:100%;margin:4px 0 10px;min-height:44px;color:var(--accent);border:1px solid var(--outline);background:var(--wash);font-size:14px}
+#foodLookup{color:var(--text);background:var(--card);border:1px solid var(--border);border-top:3px solid var(--accent);padding:16px;width:min(94vw,440px);max-height:90dvh;overscroll-behavior:contain}
+#foodLookup::backdrop{background:#000a}
+#foodLookup h2{margin:0}
+#foodLookup .sectiontitle{margin-bottom:14px}
+.lookupForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
+.lookupForm input{font-size:16px;width:100%;min-width:0;margin:0;height:46px}
+#foodLookup button{min-height:44px}
+.lookupStatus{font-size:14px;color:var(--muted);margin:12px 0}
+.lookupStatus:empty{display:none}
+.lookupResults{display:grid;gap:7px;max-height:48dvh;overflow:auto;overscroll-behavior:contain}
+.lookupItem{display:grid;grid-template-columns:52px minmax(0,1fr) 18px;gap:10px;align-items:center;text-align:left;width:100%;padding:10px;background:var(--bg);color:var(--text);border:1px solid var(--border);min-height:72px!important}
+.lookupItem img,.lookupPlaceholder{width:52px;height:60px;object-fit:contain;background:var(--card);display:grid;place-items:center}
+.lookupItem b,.lookupItem small{display:block;overflow-wrap:anywhere}
+.lookupItem small{margin-top:3px;color:var(--muted)}
+.lookupManual{margin-top:12px}
+.lookupCredit{display:block;font-size:12px;line-height:1.55;color:var(--muted);margin:10px 0 0}
+.lookupCredit a{color:var(--accent);text-decoration:underline}
+.lookupScan video{display:block;width:100%;max-height:160px;object-fit:contain;background:var(--bg);margin-top:8px}
+.lookupScan .wide{margin:4px 0 8px}

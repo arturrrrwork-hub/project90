@@ -14,11 +14,12 @@ const files = [
   "./statistics.js",
   "./cats.js",
   "./achievements.js",
+  "./food-lookup.js",
   "./interface.js",
   "./startup.js"
 ];
 const prefix='project90-beta-shell-';
-const version=prefix+'12';
+const version=prefix+'13';
 const url=path=>new URL(path,self.registration.scope).href;
 const urls=files.map(url);
 async function installShell(){
