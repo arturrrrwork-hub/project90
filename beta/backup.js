@@ -65,7 +65,7 @@ function copyReminder(){
   return `<button class="card wide copy-link" onclick="showCopies()">${pendingCopy?'Підтвердити збереження JSON':last?'Оновити копію журналу':'Зберегти першу копію журналу'} →</button>`;
 }
 function showCopies(){
-  go(3);
+  go(5);
   $('copies')?.scrollIntoView?.({block:'start'});
 }
 function copiesHTML(){
@@ -115,7 +115,7 @@ async function backup(share=false){
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   }
   pendingCopy=info;
-  if(tab===3){render();$('copies')?.scrollIntoView?.({block:'start'})}
+  if(tab===5){render();$('copies')?.scrollIntoView?.({block:'start'})}
 }
 async function readCopy(el){
   const file=el.files[0];if(!file)return;

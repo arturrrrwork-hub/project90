@@ -27,7 +27,7 @@ function profileForm(first){
   const options=Object.entries(trackers).map(([k,n])=>`<label class="track"><input type="checkbox" name="${k}" ${t[k]?'checked':''}>${n}</label>`).join('');
   return `<form class="personal" onsubmit="saveProfile(event)" onchange="profilePreview(this)">
   <label>Ім’я або псевдонім<input name="nickname" autocomplete="nickname" maxlength="32" value="${esc(s.nickname||'')}"></label>
-  <div class="pair">
+  <details><summary>Дані профілю · за бажанням</summary><div class="pair">
     <label>Дата народження<input name="birth" type="date" min="1900-01-01" max="${day()}" value="${esc(p.birth||'')}"></label>
     <label>Стать<select name="sex">${selectOptions({'':'Не вказано',m:'Чоловіча',f:'Жіноча',other:'Інша'},p.sex)}</select></label>
     <label>Зріст, см<input type="number" step="0.1" min="1" max="300" inputmode="decimal" name="height" value="${esc(p.height||'')}"></label>
@@ -35,11 +35,11 @@ function profileForm(first){
   </div>
   <small>Введена вага додається до журналу за сьогодні.</small>
   <label>Рівень активності<select name="activity">${selectOptions({'':'Не вказано',low:'Низький',medium:'Помірний',high:'Високий',very:'Дуже високий'},p.activity)}</select></label>
-  <fieldset><legend>Що відстежувати</legend><div class="pair">${options}</div></fieldset>
+  </details><fieldset><legend>Що відстежувати</legend><div class="pair">${options}</div></fieldset>
   <small>Можеш змінити вибір у налаштуваннях. Приховані записи зберігаються.</small>
   <small data-age ${goalsAllowed()?'hidden':''}>Цілі ваги й підказки щодо калорій доступні дорослим після заповнення дати народження.</small>
   <label data-goal ${goalsAllowed()&&t.weight?'':'hidden'}>Цільова вага, кг · необов’язково<input type="number" min="20" max="350" step="0.1" name="targetKg" inputmode="decimal" value="${esc(s.weightGoal||'')}"></label>
-  <label>Початок дня за часом телефону<input type="time" required name="start" value="${esc(s.settings.dayStart)}"></label>
+  <details><summary>Початок дня · ${esc(s.settings.dayStart)}</summary><label>Початок дня за часом телефону<input type="time" required name="start" value="${esc(s.settings.dayStart)}"></label></details>
   <button class="primary wide">${first?'Відкрити щоденник →':'Зберегти профіль'}</button>
   </form>`;
 }
@@ -53,16 +53,17 @@ function profilePreview(form){
 function welcome(){
   $('nav').hidden=true;
   $('app').innerHTML=`<section class="welcome">
-    <div class="brand">▰ PROJECT 90 <small>3.8 BETA</small></div>
+    <div class="brand">▰ PROJECT 90 <small>3.9 BETA</small></div>
     <h1>Твій профіль</h1>
     <div class="cat-intro">${catArt('pixel')}<div><b>Це Піксель</b><small>Відкрий щоденник, і він стане першим котом у твоїй колекції.</small></div></div>
     <p>Особисті дані можна пропустити. Усе зберігається на цьому пристрої.</p>
+    <div class="card">${profileForm(true)}</div>
     <details><summary>Оформлення</summary>${themePicker()}</details>
     ${transferPanel()}
     <details><summary>Відновити журнал із JSON</summary><input type="file" accept=".json,application/json" onchange="restore(this)"></details>
-    <div class="card">${profileForm(true)}</div>
+
     <small data-offline role="status">${esc(offlineStatus)}</small>
-    <small>Зберігай резервні копії у «Статистиці».</small></section>`;
+    <small>Зберігай резервні копії в «Меню» → «Копія журналу».</small></section>`;
 }
 async function saveProfile(e){
   e.preventDefault();
@@ -94,12 +95,12 @@ async function saveProfile(e){
 }
 function trainingPanel(){
   const rows=s.workouts.filter(x=>x.date===date);
-  return `<section class="card"><h2>Тренування</h2>
+  return `<details class="card" ${!s.tracking.food&&!s.tracking.water?"open":""}><summary>Тренування · ${rows.length}</summary>
   ${rows.map(x=>`<p>${esc(x.name)} · ${x.minutes} хв <button class="danger" onclick="window.remove('workouts','${x.id}')">×</button></p>`).join('')}
   <form class="personal" onsubmit="addWorkout(event)">
   <label>Назва<input name="workout" maxlength="80" required placeholder="Наприклад, Full Body"></label>
   <label>Тривалість, хв<input name="minutes" required type="number" min="1" max="1440" inputmode="numeric"></label>
-  <button>Записати тренування</button></form></section>`;
+  <button>Записати тренування</button></form></details>`;
 }
 function addWorkout(e){
   e.preventDefault();
