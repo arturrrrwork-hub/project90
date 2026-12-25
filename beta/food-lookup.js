@@ -69,24 +69,44 @@ function sameLookupCode(a,b){
  return a===b||a.length>=12&&b.length>=12&&a.padStart(14,'0')===b.padStart(14,'0');
 }
 function lookupLocal(code){return s.products.find(p=>sameLookupCode(p.offCode,code))}
-async function lookupRequest(query,signal){
+// Source: Open Food Facts contributors, ODbL, via noodlester.com/noodles/reeva-instant-noodle.
+// Keep the reference separate from the personal catalogue until explicitly saved.
+const lookupReference=[lookupNormalize({code:'4820179252552',brands:'Reeva',product_name:'Локшина швидкого приготування',nutriments:{'energy-kcal_100g':413,proteins_100g:7.6,fat_100g:19,carbohydrates_100g:51.8}})];
+function lookupAvailable(query){
+ const code=lookupBarcode(query),words=norm(query).replace(/^(ріва|реева)(?=\s|$)/u,'reeva').split(/\s+/);
+ const all=new Map();
+ for(const item of [...lookupReference,...Array.from(lookupCache.values()).flat()]){
+  if(code?sameLookupCode(code,item.code):words.every(w=>norm(item.name).includes(w)))all.set(item.code,{...item,image:''});
+ }
+ return [...all.values()];
+}
+const lookupWait={search:0,product:0};
+async function lookupRequest(query,signal,byBrand=false){
  const code=lookupBarcode(query);
- const cacheKey=code||norm(query);
+ const cacheKey=code||((byBrand?'brand:':'text:')+norm(query));
  if(lookupCache.has(cacheKey))return lookupCache.get(cacheKey);
  if(!navigator.onLine)throw Error('offline');
- const now=Date.now();
+ const now=Date.now(),kind=code?'product':'search';
+ if(lookupWait[kind]>now)throw Error('Ліміт Open Food Facts (429). Повтори через '+Math.ceil((lookupWait[kind]-now)/1000)+' с.');
  while(lookupTimes.length&&now-lookupTimes[0]>=60000)lookupTimes.shift();
- if(lookupTimes.length>=8)throw Error('limit');
+ if(lookupTimes.length>=8)throw Error('Пауза в застосунку. Повтори через '+Math.ceil((lookupTimes[0]+60000-now)/1000)+' с.');
  lookupTimes.push(now);
  // Legacy full-text endpoint is the fallback-compatible option for a static browser trial.
  // No automatic requests while typing. The browser manages its own User-Agent.
- const url=new URL(code?'/api/v2/product/'+code+'.json':'/cgi/search.pl',lookupOrigin);
+ const url=new URL(code?'/api/v2/product/'+code+'.json':byBrand?'/api/v2/search':'/cgi/search.pl',lookupOrigin);
  const p=url.searchParams;
- p.set('fields',lookupFields);p.set('app_name','PROJECT90');p.set('app_version','4.0');
- if(!code){p.set('search_terms',query);p.set('search_simple','1');p.set('action','process');p.set('json','1');p.set('page_size','16');p.set('page','1')}
+ p.set('fields',lookupFields);p.set('app_name','PROJECT90');p.set('app_version','4.1');
+ if(!code&&byBrand){p.set('brands_tags',norm(query).replace(/\s+/g,'-'));p.set('page_size','16')}
+ else if(!code){p.set('search_terms',query);p.set('search_simple','1');p.set('action','process');p.set('json','1');p.set('page_size','16');p.set('page','1')}
  const response=await fetch(url,{signal,credentials:'omit',cache:'no-store',referrerPolicy:'strict-origin'});
  if(code&&response.status===404)return [];
- if([429,503].includes(response.status))throw Error('limit');
+ if(response.status===429){
+  const retry=response.headers?.get('Retry-After');
+  const seconds=Math.max(1,Math.ceil(Number(retry)||(Date.parse(retry)-Date.now())/1000||60));
+  lookupWait[kind]=Date.now()+seconds*1000;
+  throw Error('Ліміт Open Food Facts (429). Повтори через '+seconds+' с.');
+ }
+ if(response.status===503)throw Error('Сервіс Open Food Facts тимчасово недоступний (503).');
  if(!response.ok)throw Error('service');
  const data=await response.json();
  if(code&&data.status===0)return [];
@@ -100,7 +120,7 @@ async function lookupRequest(query,signal){
  }
  // Bounded session cache. Selected products are persisted by the regular editor.
  if(lookupCache.size>=24)lookupCache.delete(lookupCache.keys().next().value);
- lookupCache.set(cacheKey,results);
+ if(results.length)lookupCache.set(cacheKey,results);
  return results;
 }
 function lookupUseLocal(product){
@@ -119,7 +139,7 @@ function openFoodLookup(source='',initial=''){
  box.id='foodLookup';box.setAttribute('aria-labelledby','lookupTitle');
  box.innerHTML=`<div class="sectiontitle"><h2 id="lookupTitle">Пошук продукту</h2><button type="button" class="iconbtn" aria-label="Закрити">${uiIcon('close')}</button></div>
  <form><label for="lookupQuery">Назва, бренд або штрихкод</label><div class="lookupForm"><input id="lookupQuery" type="search" enterkeyhint="search" autocomplete="off" maxlength="120" value="${esc(term)}" placeholder="Наприклад, Reeva" required><button class="primary">Знайти</button></div></form>
- <div class="lookupScan" hidden><button type="button" class="wide">Сканувати штрихкод</button><video muted playsinline hidden></video><button type="button" class="subtle" hidden>Зупинити камеру</button></div>
+ <button type="button" class="wide lookupBrand">Шукати за брендом</button><div class="lookupScan" hidden><button type="button" class="wide">Сканувати штрихкод</button><video muted playsinline hidden></video><button type="button" class="subtle" hidden>Зупинити камеру</button></div>
  <small class="block">Відправляється лише цей пошуковий запит.</small>
  <p class="lookupStatus" role="status" aria-live="polite"></p><div class="lookupResults"></div>
  <button type="button" class="lookupManual wide">+ Ввести вручну</button>
@@ -161,29 +181,38 @@ function openFoodLookup(source='',initial=''){
    results.append(b);
   }
  }
- async function search(){
+ async function search(byBrand=false){
   const q=input.value.trim();
   if(q.length<2){status.textContent='Введи хоча б 2 символи.';return}
   stopCamera();controller?.abort();let id=++requestId;
   results.replaceChildren();
   const code=lookupBarcode(q),local=code&&lookupLocal(code);
   if(local){box.close();close();lookupUseLocal(local);return}
+  const available=lookupAvailable(q);
+  if(available.length)show(available);
   controller=new AbortController();
   const active=controller,timeout=setTimeout(()=>active.abort(),18000);
-  submit.disabled=true;status.textContent='Шукаю в Open Food Facts…';
+  box.querySelector('.lookupBrand').disabled=true;submit.disabled=true;status.textContent='Шукаю в Open Food Facts…';
   try{
-   const items=await lookupRequest(q,active.signal);
-   if(!closed&&id===requestId)show(items);
+   const items=await lookupRequest(q,active.signal,byBrand);
+   if(!closed&&id===requestId){
+    show([...items,...available.filter(a=>!items.some(b=>sameLookupCode(a.code,b.code)))]);
+    if(!items.length&&available.length)status.textContent='У базі немає збігів. Показано локальні варіанти.';
+   }
   }catch(e){
-   if(!closed&&id===requestId)status.textContent=e.message==='offline'?'Інтернету немає. Локальний каталог працює.':e.message==='limit'?'База обмежила запити. Спробуй приблизно за хвилину.':active.signal.aborted?'База довго не відповідає. Спробуй ще раз або введи вручну.':'Не вдалося отримати дані з Open Food Facts. Спробуй пізніше або введи вручну.';
-  }finally{clearTimeout(timeout);if(!closed&&id===requestId)submit.disabled=false}
+   if(!closed&&id===requestId){
+    const reason=/^(Ліміт |Пауза |Сервіс )/.test(e.message)?e.message:e.message==='offline'?'Інтернету немає.':active.signal.aborted?'Сервіс довго не відповідає.':'З’єднатися з Open Food Facts не вдалося.';
+    status.textContent=reason+(available.length?' Показано локальні варіанти. Звір штрихкод.':' Можна ввести продукт вручну.');
+   }
+  }finally{clearTimeout(timeout);if(!closed&&id===requestId)box.querySelector('.lookupBrand').disabled=submit.disabled=false}
  }
+ box.querySelector('.lookupBrand').onclick=()=>search(true);
  form.onsubmit=e=>{e.preventDefault();search()};
- input.oninput=()=>{requestId++;controller?.abort();submit.disabled=false;results.replaceChildren();status.textContent=''};
+ input.oninput=()=>{requestId++;controller?.abort();box.querySelector('.lookupBrand').disabled=submit.disabled=false;results.replaceChildren();status.textContent=''};
  if('BarcodeDetector' in window&&navigator.mediaDevices?.getUserMedia){
   box.querySelector('.lookupScan').hidden=false;
   scanStart.onclick=async()=>{
-   controller?.abort();requestId++;submit.disabled=false;results.replaceChildren();stopCamera();
+   controller?.abort();requestId++;box.querySelector('.lookupBrand').disabled=submit.disabled=false;results.replaceChildren();stopCamera();
    const id=++scanId;scanStart.disabled=true;status.textContent='Наведи камеру на штрихкод.';
    try{
     const supported=await BarcodeDetector.getSupportedFormats();
