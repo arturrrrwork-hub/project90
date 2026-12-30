@@ -1,6 +1,6 @@
 {
   "id":"./","name":"PROJECT 90 Beta","short_name":"P90 Beta",
   "start_url":"./","scope":"./","display":"standalone",
-  "background_color":"#111318","theme_color":"#0b0d10",
+  "background_color":"#080809","theme_color":"#080809",
   "icons":[{"src":"../icon.png","sizes":"512x512","type":"image/png"}]
 }

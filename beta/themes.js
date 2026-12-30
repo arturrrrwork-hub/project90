@@ -1,42 +1,22 @@
 // Display choices are local to the device and never mark the journal as edited.
 // Base surfaces, data colours and the main card each have independent roles.
 const schemeKey='project90-beta-theme';
+// Palettes share the same readable, rounded system. Existing IDs keep saved choices intact.
 const schemes={
-  acid:{
-    name:'Acid',base:['#0b0d10','#14181e','#20262e','#39434e','#f2f5f6','#a8b4c0'],
-    data:['#d6ff00','#42e8ff','#ff9c42','#b7a0ff'],
-    hero:['#252d1b','#14181e','#f2f5f6','#a8b4c0','#d6ff00','#d6ff00','#090c10']
-  },
-  pulse:{
-    name:'Pulse',base:['#0e0b0e','#1b171b','#2d252b','#54434e','#fff6fa','#ccbac4'],
-    data:['#ff5eac','#ffc5dc','#ffab83','#e5adff'],
-    hero:['#511033','#250f20','#fff3f8','#ebc6d9','#ff89be','#ff5eac','#240417']
-  },
-  ion:{
-    name:'Ion',base:['#070c19','#101c33','#1b2c4a','#354d71','#f2f7ff','#b1c7e4'],
-    data:['#6df4ff','#90caff','#b5baff','#85f2cb'],
-    hero:['#1434c3','#09288d','#ffffff','#d6e5ff','#b1ffff','#a6fcff','#001c4a']
-  },
-  flare:{
-    name:'Flare',base:['#141412','#21211f','#30302c','#53534d','#fff8e9','#c9c5b9'],
-    data:['#ff8b45','#f4e3bf','#ffce59','#c5c8ae'],
-    hero:['#ff8b45','#ff8b45','#1c130d','#472211','#21150e','#191715','#fff1d8']
-  },
-  phase:{
-    name:'Phase',light:true,base:['#e1ddfa','#f6f4ff','#e7e4fc','#aaa2d4','#211840','#534981'],
-    data:['#5529c4','#145f78','#943766','#3954ad'],
-    hero:['#3f2092','#231450','#fbf7ff','#d9cfff','#c8ffd9','#c8ffd9','#142f31']
-  },
-  shell:{
-    name:'Shell',light:true,base:['#e4e3dc','#fbfaf4','#ebeae3','#aaa9a1','#171817','#52544f'],
-    data:['#b22613','#245363','#844720','#515b47'],
-    hero:['#fbfaf4','#fbfaf4','#171817','#52544f','#b22613','#191b1a','#fffef7']
-  }
+  acid:{name:'Acid',base:['#080809','#1e1e21','#2a2a2e','#3a3a40','#f8f7f5','#b2b1b8'],data:['#f5fa9c','#57caff','#cbb9fa','#b7edaa'],protein:'#f98ab9'},
+  pulse:{name:'Pulse',base:['#100c11','#231d25','#332a35','#4a3c4d','#fff6fb','#c6b7c8'],data:['#ff91c1','#88d6f9','#f9d49e','#c3b4fa'],protein:'#aeeab9'},
+  ion:{name:'Ion',base:['#080e15','#19232e','#253342','#394959','#f1f7ff','#b3c2d4'],data:['#7edcff','#a5d9fa','#ffb4c9','#c9bcff'],protein:'#c8f49f'},
+  flare:{name:'Flare',base:['#100d0b','#27201d','#352b26','#4a3e37','#fff8ef','#c9bbb0'],data:['#ffba87','#8fdbef','#f5e797','#c7b5fa'],protein:'#f7a9c7'},
+  phase:{name:'Phase',light:true,base:['#eeebf7','#ffffff','#e6e1f3','#c9bfdc','#251c38','#645970'],data:['#6639b5','#146b86','#963b71','#365e46'],protein:'#a64665'},
+  shell:{name:'Shell',light:true,base:['#f1ede5','#fffcf6','#eae4d9','#c9c0b2','#28221c','#665b50'],data:['#a03442','#176384','#6d458e','#406b36'],protein:'#99531b'}
 };
 let activeScheme='acid';
 function themeTokens(theme){
-  const values=[...theme.base,...theme.data,...theme.hero,theme.light?'#ffffff':'#090c10',theme.light?'#a00e32':'#ff94a0'];
-  const keys='bg card raised border text muted accent blue fat carbs h-start h-end h-text h-sub h-value h-btn h-label on-signal danger'.split(' ');
+  const [bg,card,raised,border,text,muted]=theme.base,[accent]=theme.data;
+  const onSignal=theme.light?'#ffffff':'#111114';
+  const hero=[card,card,text,muted,accent,accent,onSignal];
+  const values=[...theme.base,...theme.data,...hero,onSignal,theme.light?'#a00e32':'#ff94a0',theme.protein];
+  const keys='bg card raised border text muted accent blue fat carbs h-start h-end h-text h-sub h-value h-btn h-label on-signal danger protein'.split(' ');
   return Object.fromEntries(keys.map((k,i)=>['--'+k,values[i]]));
 }
 function applyScheme(id,persist=true){
@@ -48,18 +28,18 @@ function applyScheme(id,persist=true){
   for(const [key,value] of Object.entries(themeTokens(theme)))root.style.setProperty(key,value);
   root.style.colorScheme=theme.light?'light':'dark';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme.base[0]);
+  document.querySelectorAll('[data-current-scheme]').forEach(el=>{el.textContent=theme.name;el.style.setProperty('--swatch',theme.data[0])});
   document.querySelectorAll('[data-palette]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.palette===id)));
   if(persist&&changed&&typeof catEvent==='function'&&s.onboarded)catEvent('theme');
   if(persist)try{localStorage.setItem(schemeKey,id)}catch{notify('Тема діятиме до закриття сторінки')}
 }
-function themePicker(){
-  return `<section class="schemes"><h2>Кольорова схема</h2><div class="scheme-grid" role="group" aria-label="Кольорова схема">
+function themePicker(showTitle=true){
+  return `<section class="schemes">${showTitle?'<h2>Кольорова схема</h2>':''}<div class="scheme-grid" role="group" aria-label="Кольорова схема">
   ${Object.entries(schemes).map(([id,t])=>{
     const tokens=Object.entries(themeTokens(t)).map(([k,v])=>k+':'+v).join(';');
     return `<button type="button" class="scheme" data-palette="${id}" aria-pressed="${id===activeScheme}" onclick="applyScheme('${id}')" style="${tokens}">
+      <span class="scheme-preview" aria-hidden="true"><i></i><span><i></i><i></i><i></i></span></span>
       <span class="scheme-label">${t.name}<i aria-hidden="true"></i></span>
-      <span class="scheme-demo" aria-hidden="true"><span><b>1 280</b><i></i></span><em></em></span>
-      <span class="scheme-water" aria-hidden="true"><i></i><b>+</b></span>
     </button>`;
   }).join('')}
   </div></section>`;

@@ -1,0 +1,166 @@
+/* PROJECT 90 · Motion. A rounded, high-contrast visual layer for the existing journal. */
+:root{
+  --display:-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI",Arial,sans-serif;
+  --outline:color-mix(in srgb,var(--accent) 45%,var(--border));
+  --wash:color-mix(in srgb,var(--accent) 9%,var(--card));
+  --track:color-mix(in srgb,var(--border) 80%,var(--raised));
+  --radius:24px;
+}
+body{background:var(--bg);background-image:none;font-family:var(--display);line-height:1.45;letter-spacing:-.15px}
+main{max-width:620px;padding: max(20px,env(safe-area-inset-top)) 16px calc(116px + env(safe-area-inset-bottom,0px))}
+/* Header and navigation: remove the previous industrial grid and hard edges. */
+.topbar.achhead{border:0;padding:0 0 6px;margin:0 0 15px;gap:12px 10px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto}
+.topbar:after{display:none}
+.achhead .brand{grid-row:1;grid-column:1;display:flex;align-items:center;gap:0;white-space:nowrap;font-family:var(--display);font-weight:900;font-size:13px;letter-spacing:.5px}
+.brand .brandmark{font-size:15px;margin-right:6px;transform:skew(-12deg)}
+.brand small{font-family:var(--display);color:var(--muted);font-size:10px;font-weight:650;margin-left:7px;letter-spacing:.1px}
+.achhead h1,.welcome h1{font-family:var(--display);font-size:clamp(25px,7.4vw,42px);line-height:.98;font-weight:900;font-style:italic;letter-spacing:-1.55px;color:var(--accent);overflow-wrap:normal;word-break:normal}
+.achhead h1{grid-row:2;grid-column:1;margin:0;align-self:center}
+.achhead .syncpill{grid-row:1;grid-column:2;justify-self:end;background:transparent;border:0;min-height:44px;padding:4px 0;color:var(--muted);font:600 11px var(--display)}
+.syncpill.online{color:var(--muted)}
+.syncpill i{border-radius:50%}
+.achhead .achbutton{grid-row:2;grid-column:2;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:5px 11px;min-height:46px;color:var(--muted);font:750 13px var(--display);gap:6px}
+.achhead .achbutton.achnew{border-color:var(--accent);color:var(--accent);background:var(--wash)}
+.achbutton .cat-art{width:29px}
+nav{bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);width:min(590px,calc(100% - 24px));padding:6px;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:28px;box-shadow:0 8px 26px #0005;backdrop-filter:none;-webkit-backdrop-filter:none}
+nav button{min-height:56px;gap:4px;padding:7px 3px;border-radius:22px;border:0;background:transparent;color:var(--muted);font:650 clamp(10px,2.7vw,12px) var(--display);letter-spacing:0}
+nav .uiicon{width:22px;height:22px}
+:root[data-scheme] nav{background:var(--card);border-color:var(--border)}
+:root[data-scheme] nav button{color:var(--muted)}
+:root[data-scheme] nav .active{background:var(--accent);color:var(--on-signal);border:0}
+:root[data-scheme] nav .active:active:not(:disabled){background:var(--accent);color:var(--on-signal)}
+:root[data-scheme] nav .active .navcount{background:var(--on-signal);color:var(--accent)}
+.navcount,.achbadge{border-radius:99px}
+.uiicon{stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9}
+/* Broad, soft surfaces with typography instead of outlines as hierarchy. */
+.card,main .hero,main .watercard{border:1px solid transparent;border-radius:var(--radius);background:var(--card);box-shadow:none;padding:17px;margin:12px 0}
+.card.compact{padding:3px 15px}
+details.card{padding:10px 16px}
+.card details{border-radius:16px}
+h2{font-size:19px;letter-spacing:-.45px;font-weight:800;line-height:1.25;margin-bottom:12px}
+.sectiontitle h2{font-size:18px}
+small,.muted{color:var(--muted)}
+.eyebrow,.sectiontitle>small,.daydate small,.metric,.productkcal,.waternum,.big,.ringinside b,.macrotile>b,.stockqty{font-family:var(--display)}
+.eyebrow{font-size:12px;letter-spacing:.1px;text-transform:none;font-weight:750;color:var(--muted)}
+.sectiontitle>small{font-size:11px}
+.daystrip{border:0;background:var(--card);padding:3px 6px;gap:5px;border-radius:20px;min-height:60px}
+.daystrip .iconbtn{background:var(--raised);border:0;border-radius:50%;width:44px;height:44px}
+.daydate small{font-size:11px;font-weight:600;line-height:1.2}
+.daydate input[type=date]{font-family:var(--display);font-size:15px;font-weight:760;text-align:center}
+button,input,select{border-radius:15px;border:1px solid var(--border);background:var(--raised);color:var(--text);font-family:var(--display);font-weight:650;transition:background .15s,transform .13s,border-color .15s}
+input,select{background:var(--raised);font-weight:500;min-height:49px;border:1px solid transparent}
+input::placeholder{color:var(--muted)}
+input:focus,select:focus{border-color:var(--accent)}
+button.primary,.wateradd{clip-path:none;border-radius:999px;font-weight:830;box-shadow:none;min-height:51px;letter-spacing:-.25px}
+button.primary{background:var(--accent);color:var(--on-signal);border:1px solid transparent}
+button.primary:active:not(:disabled){background:var(--accent);color:var(--on-signal)}
+button:active:not(:disabled){background:var(--border)}
+button:disabled{opacity:.42}
+button.iconbtn,.iconbtn{border-radius:50%;background:var(--raised);border-color:transparent}
+button.subtle,.clearSelection,.todaylink,.productactions button{background:transparent;border-color:transparent}
+.subtle,.clearSelection,.browse{font-size:13px;min-height:44px}
+label{font-size:14px;font-weight:630;color:var(--text)}
+/* Today's two modes: adult energy data or the existing goal-free journal. */
+:root[data-scheme] .hero{background:var(--card);color:var(--text);border:0}
+.hero:after,:root[data-scheme] .hero:after,.quickactions button:before{display:none}
+:root[data-scheme] .hero .big,:root[data-scheme] .hero .ringinside b{color:var(--accent)}
+:root[data-scheme] .hero :is(.sectiontitle small,.big small,.remaining,.ringinside small){color:var(--muted)}
+:root[data-scheme] .hero .eyebrow{color:var(--muted)}
+main .hero .big{font-size:clamp(40px,11vw,62px);font-weight:900;font-style:italic;letter-spacing:-2.3px;line-height:1.03}
+.big small,.waternum small{font-size:13px;font-style:normal;font-weight:650;letter-spacing:0}
+.energyrow{margin:12px 0 16px;gap:12px}
+.remaining{font-size:13px}
+:root[data-scheme] .hero .calring{background:conic-gradient(var(--accent) var(--progress),var(--track) 0);width:84px;height:84px;padding:6px}
+:root[data-scheme] .hero .ringinside{background:var(--card)}
+.ringinside b{font-style:italic;font-weight:900}
+:root[data-scheme] .hero button.primary{background:var(--accent);color:var(--on-signal);border-color:var(--accent)}
+:root[data-scheme] .hero button:focus-visible{outline-color:var(--accent)}
+.macrogrid{gap:7px;margin:0 0 16px}
+:root[data-scheme] .hero .macrotile{background:color-mix(in srgb,var(--macro) 8%,var(--raised));border:0;border-radius:16px;padding:10px 9px}
+.macrotile>b{font-style:italic;font-weight:850;font-size:clamp(17px,5.1vw,25px);letter-spacing:-.5px}
+.macrotile small{font-size:10px;line-height:1.25}
+.bar,.bar i,.forecast .track,.forecast .track i{border-radius:999px}
+.bar{height:6px;background:var(--track)}
+:root[data-scheme] .watercard{background:var(--card);border:0}
+.watercard .sectiontitle{margin-bottom:10px}
+.waternum{font-size:clamp(27px,8vw,42px);font-style:italic;font-weight:900;color:var(--blue);line-height:1.15;letter-spacing:-1.2px}
+:root[data-scheme] .wateradd{background:var(--blue);color:var(--on-signal);border:0;padding:10px 15px}
+:root[data-scheme] .wateradd:active:not(:disabled){background:var(--blue);color:var(--on-signal)}
+.weighttile{border:0;text-align:left}
+.weighttile b,.metric,.productkcal{font-style:italic;font-weight:850}
+.metric{font-size:30px;color:var(--accent);letter-spacing:-.7px}
+.journal-mode .hero .sectiontitle>small{display:none}
+.journal-mode .hero .big{margin:6px 0 14px}
+.journal-mode .hero .sectiontitle{margin-bottom:0}
+.journal-mode .watercard .waterrow{margin:4px 0}
+.quickactions button{border:0;border-radius:19px;padding:12px 7px;background:var(--raised);min-height:82px}
+.quickactions button .uiicon{background:var(--accent);color:var(--on-signal);border-radius:50%;padding:6px;width:34px;height:34px}
+.quickactions button:first-child .uiicon{background:var(--blue);color:var(--on-signal)}
+/* Food search, portion buttons and forms. Large touch targets, no changes to the flow. */
+.forecast,.draftcard,.mealfinish,.pickerResults,.exactPortion,.draftAdjust{border-radius:18px}
+.forecast{background:var(--card);border:1px solid var(--border);box-shadow:none}
+.card.compact .forecast{border:0}
+.mealfinish{padding:12px;background:var(--card);border:1px solid var(--border)}
+.brandFilters{gap:6px;margin-top:3px}
+.brandFilters button{min-height:44px;padding:8px 12px;border-radius:999px;background:var(--raised);font-size:12px;border-color:transparent}
+.brandFilters button.selected{background:var(--accent);color:var(--on-signal)}
+.searchwrap>.uiicon{top:22px}
+.searchwrap input{border-radius:999px;border:1px solid var(--border)}
+.pickerResults{border:0;background:var(--raised);overflow:hidden auto;margin:2px 0 10px}
+.pickeritem{border-radius:0;padding:11px;min-height:62px;background:transparent}
+.pickeritem b{font-size:14px;font-weight:720}
+.pickeritem small{font-size:11px}
+.foodicon{width:40px;height:40px;border-radius:13px;background:var(--wash);border:0;color:var(--accent)}
+.chosenProduct{border-radius:20px;padding:13px;background:var(--wash);border-color:var(--outline)}
+.add-product,.lookupButton,.createHere,.browse{border-radius:999px;background:var(--wash);border:1px solid var(--outline);color:var(--accent);font-weight:700;min-height:46px}
+.humanPortions{gap:7px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));margin:8px 0}
+.portionButtons button{border-radius:18px;background:var(--raised);border:1px solid transparent;min-height:44px}
+.humanPortions button{min-height:89px;padding:10px 5px}
+.portionButtons button.selected{background:var(--accent);color:var(--on-signal);border-color:var(--accent)}
+.portionLabel{font-weight:800;font-size:14px;line-height:1.15}
+.portionMeta{font-size:11px;font-weight:550;opacity:1;line-height:1.35}
+.portionHelp,.portionRecordHint{font-size:12px;line-height:1.4}
+.exactPortion,.draftAdjust{border-color:var(--border);padding:8px 12px}
+.draftcard{background:var(--raised);border:1px solid var(--border);border-left:3px solid var(--item-color)}
+.macrochips span{border-radius:99px}
+.quickgrid button:not(.primary){border:1px solid var(--border);border-radius:999px}
+/* Appearance menu: six compact, actual palette previews. */
+.appearance summary{position:relative;display:flex;align-items:center;gap:6px;list-style:none;padding-right:2px}
+.appearance summary::-webkit-details-marker{display:none}
+.appearance summary::before{content:'›';font-size:22px;color:var(--muted);line-height:1;transition:transform .15s}
+.appearance[open] summary::before{transform:rotate(90deg)}
+.appearance summary .uiicon{display:none}
+.current-scheme{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:650}
+.current-scheme::before{content:'';height:13px;width:13px;border-radius:50%;background:var(--swatch);border:1px solid var(--border)}
+.schemes{margin:10px 0 6px}
+.scheme-grid{gap:9px}
+button.scheme{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:9px;border-radius:19px;background:var(--bg);border:1px solid var(--border);box-shadow:none;color:var(--text);text-align:left}
+button.scheme[aria-pressed=true]{border:2px solid var(--accent);padding:8px;box-shadow:none}
+.scheme-preview{height:48px;display:grid;grid-template-columns:1fr 1.15fr;gap:6px;background:var(--card);padding:7px;border-radius:11px;align-items:stretch}
+.scheme-preview>i{background:var(--accent);border-radius:10px;display:block}
+.scheme-preview>span{display:flex;justify-content:space-between;align-items:center;gap:3px}
+.scheme-preview>span i{height:24px;flex:1;background:var(--blue);border-radius:999px}
+.scheme-preview>span i:nth-child(2){height:32px;background:var(--protein)}
+.scheme-preview>span i:nth-child(3){height:19px;background:var(--carbs)}
+.scheme-label{font:800 13px var(--display);text-transform:none;letter-spacing:.1px}
+.scheme-label>i{width:17px;height:17px;border-radius:50%;border:1px solid var(--muted);background:transparent;display:grid;place-items:center;box-shadow:none}
+.scheme[aria-pressed=true] .scheme-label>i{background:var(--accent);border:0;box-shadow:none}
+.scheme[aria-pressed=true] .scheme-label>i:after{content:'';border:solid var(--on-signal);border-width:0 2px 2px 0;width:4px;height:7px;transform:rotate(45deg) translateY(-1px)}
+/* Dialogs, achievements, stock and welcome follow the same surfaces. */
+#achDialog,#newFood,#foodLookup{border:1px solid var(--border);border-radius:26px;background:var(--card);color:var(--text)}
+.achdialoghead{background:var(--card)}
+.achsummary,.achnotice,.achcard,.achhidden,.cat-intro,.cat-focus,.profile-badge,.award-screen,.lookupItem,#rewardBanner button{border-radius:19px}
+.achsummary,.achnotice,.achcard.isnew{background:var(--wash);border-color:var(--outline)}
+.achmedal{clip-path:none;border-radius:16px;background:var(--raised);border:0}
+.cat-grid button{border-radius:16px}
+#toast{border-radius:999px;border:1px solid var(--outline);box-shadow:0 6px 24px #0004}
+.welcome .brand{font-family:var(--display)}
+.welcome h1{font-size:clamp(34px,10vw,50px);margin:22px 0 17px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:360px){main{padding-left:12px;padding-right:12px}.achhead h1{font-size:25px;letter-spacing:-1px}.achhead .brand{font-size:12px}.achhead .brand small{font-size:9px}.achhead .achbutton{padding:4px 8px}.card,main .hero,main .watercard{padding:14px}.humanPortions button{padding:9px 4px;min-height:89px}.portionMeta{font-size:10.5px}.macrogrid{gap:5px}.macrotile{padding:8px 5px!important}.calring{width:76px!important;height:76px!important}}
+@media(min-width:530px){.scheme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* The legacy selection rule targeted every icon; the preview swatches retain their own colors. */
+.scheme[aria-pressed=true] .scheme-preview i{border:0;box-shadow:none;background:var(--accent)}
+.scheme[aria-pressed=true] .scheme-preview>span i{background:var(--blue)}
+.scheme[aria-pressed=true] .scheme-preview>span i:nth-child(2){background:var(--protein)}
+.scheme[aria-pressed=true] .scheme-preview>span i:nth-child(3){background:var(--carbs)}
