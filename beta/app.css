@@ -303,3 +303,11 @@ main .producthead b{overflow-wrap:anywhere}
 .pickeritem span b{overflow-wrap:anywhere}
 #quantityArea .add-product{margin-top:10px;min-height:44px}
 .journal-mode .draftAdjust input{font-size:16px}
+
+/* Household-unit labels show approximate mass without exposing calorie info in journal mode. */
+.humanPortions button{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 6px}
+.portionLabel{font-weight:650;line-height:1.2}
+.portionMeta{display:block;color:inherit;opacity:.82;font-size:12px;line-height:1.25;font-weight:450;text-align:center;overflow-wrap:anywhere}
+.portionRecordHint{display:block;color:var(--muted);font-size:12px;line-height:1.35;font-weight:400;margin-top:3px}
+.portionHelp{line-height:1.35}
+#exactDryHint:empty{display:none}
