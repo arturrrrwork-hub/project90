@@ -95,7 +95,7 @@ async function lookupRequest(query,signal,byBrand=false){
  // No automatic requests while typing. The browser manages its own User-Agent.
  const url=new URL(code?'/api/v2/product/'+code+'.json':byBrand?'/api/v2/search':'/cgi/search.pl',lookupOrigin);
  const p=url.searchParams;
- p.set('fields',lookupFields);p.set('app_name','PROJECT90');p.set('app_version','4.1');
+ p.set('fields',lookupFields);p.set('app_name','PROJECT90');p.set('app_version','4.2');
  if(!code&&byBrand){p.set('brands_tags',norm(query).replace(/\s+/g,'-'));p.set('page_size','16')}
  else if(!code){p.set('search_terms',query);p.set('search_simple','1');p.set('action','process');p.set('json','1');p.set('page_size','16');p.set('page','1')}
  const response=await fetch(url,{signal,credentials:'omit',cache:'no-store',referrerPolicy:'strict-origin'});

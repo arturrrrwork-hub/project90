@@ -19,14 +19,14 @@ const files = [
   "./startup.js"
 ];
 const prefix='project90-beta-shell-';
-const version=prefix+'14';
+const version=prefix+'15';
 const url=path=>new URL(path,self.registration.scope).href;
 const urls=files.map(url);
 async function installShell(){
   const cache=await caches.open(version);
   await cache.addAll(urls.map(path=>new Request(path,{cache:'reload'})));
 }
-self.addEventListener('install',event=>event.waitUntil(installShell()));
+self.addEventListener('install',event=>event.waitUntil(installShell().then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==version)await caches.delete(name);
   await self.clients.claim();

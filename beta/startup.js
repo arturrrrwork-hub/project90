@@ -24,7 +24,7 @@ async function prepareOffline(){
 }
 async function start(){
   await openJournal();
-  migrateCatalog();stockRows();render();
+  migrateCatalog();migratePortionCatalog();stockRows();render();
   window.addEventListener('offline',updateSyncPill);
   window.addEventListener('online',updateSyncPill);
   setInterval(refreshDay,30000);

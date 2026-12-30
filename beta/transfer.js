@@ -17,6 +17,7 @@ function mergeStable(current,source){
   const sourceKeys=['food','water','weights'];
   if(first){
     next.products=[];
+    next.quickCatalogVersion=0;
     next.goals=structuredClone(source.goals);
     next.weightGoal=source.weightGoal??null;
     next.settings={...next.settings,...source.settings};
