@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#e9e4dd">
+<title>Room Vibes</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#e9e4dd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}canvas{display:block;width:100%;height:100%;touch-action:none}button{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:7px;border:1px solid #fff9;border-radius:28px;background:#fff9;color:#514b48;padding:10px 14px;font:600 12px system-ui;box-shadow:0 2px 12px #30201014;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}button:active{transform:scale(.97)}button[hidden]{display:none}#hint{position:absolute;left:50%;bottom:max(66px,calc(env(safe-area-inset-bottom) + 52px));transform:translateX(-50%);text-align:center;max-width:90%;width:max-content;background:#fffdf5e8;padding:8px 12px;border-radius:10px;color:#514b48;font-size:12px;pointer-events:none}#hint[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="room" aria-label="Порожня кімната, вид згори"></canvas>
+<button id="motion" hidden aria-label="Увімкнути нахил телефона">◈ &nbsp; Нахил</button>
+<div id="hint" role="status" hidden></div>
+<script>
+'use strict';
+const canvas=document.getElementById('room'), ctx=canvas.getContext('2d',{alpha:false});
+const motion=document.getElementById('motion'), hint=document.getElementById('hint');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const norm=a=>{const n=Math.hypot(...a);return a.map(v=>v/n)};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+let width=0,height=0,roomW=0,roomD=0,dpr=1,scale=1;
+let tiltX=0,tiltZ=0,targetX=0,targetZ=0,baseline=null,lastSensor=0,hasMotion=false;
+let camera, right, forward, down;
+const wall=.20, wallHeight=.56, cameraHeight=15;
+const palette={floor:'#e9d8bd',floorLine:'#bfa98b',wall:'#f7f1e8',base:'#faf7f0',background:'#e9e4dd'};
+function resize(){
+  width=innerWidth;height=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  scale=Math.min(width,height)/6.7;
+  roomW=width/scale-.54;roomD=height/scale-.54;
+}
+addEventListener('resize',resize);resize();
+function setupCamera(){
+  camera=[tiltX*cameraHeight,cameraHeight,tiltZ*cameraHeight];
+  forward=norm(camera.map(v=>-v));
+  right=norm(cross(forward,[0,0,-1]));
+  down=cross(forward,right);
+}
+function project(p){
+  const v=sub(p,camera),depth=dot(v,forward),factor=scale*cameraHeight/depth;
+  return [width/2+dot(v,right)*factor,height/2+dot(v,down)*factor,depth];
+}
+function path(points){
+  const ps=points.map(project);ctx.beginPath();ctx.moveTo(ps[0][0],ps[0][1]);for(let i=1;i<ps.length;i++)ctx.lineTo(ps[i][0],ps[i][1]);ctx.closePath();
+}
+function polygon(points,color,stroke){
+  path(points);ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.65;ctx.stroke()}
+}
+function floorRect(x,z,w,d,y=0){return [[x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d]]}
+function box(x,y,z,w,h,d,color){
+  const v=[[x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d],[x,y+h,z],[x+w,y+h,z],[x+w,y+h,z+d],[x,y+h,z+d]];
+  const faces=[
+    [[4,7,6,5],[0,1,0],1.03],[[0,4,5,1],[0,0,-1],.82],[[3,2,6,7],[0,0,1],.92],
+    [[0,3,7,4],[-1,0,0],.86],[[1,5,6,2],[1,0,0],.96]
+  ];
+  return faces.filter(([,n],i)=>dot(n,sub(camera,v[faces[i][0][0]]))>0).map(([inds,,shade])=>{
+    const points=inds.map(i=>v[i]);return {points,depth:points.reduce((s,p)=>s+project(p)[2],0)/4,color:tint(color,shade)};
+  });
+}
+function tint(hex,factor){
+  const n=parseInt(hex.slice(1),16);
+  return 'rgb('+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(clamp(v*factor,0,255))).join(',')+')';
+}
+function floorShadow(x,z,w,d,opacity){
+  // A soft contact shadow, expressed in world-space floor coordinates.
+  const steps=10;
+  for(let i=steps;i>0;i--){
+    const pad=i*.035;
+    polygon(floorRect(x-pad,z-pad,w+2*pad,d+2*pad,.001), 'rgba(77,54,39,'+(opacity/steps)+')');
+  }
+}
+function draw(){
+  setupCamera();
+  ctx.fillStyle=palette.background;ctx.fillRect(0,0,width,height);
+  const x=-roomW/2,z=-roomD/2,w=roomW,d=roomD;
+  // Floor and procedural, staggered board joints.
+  polygon(floorRect(x,z,w,d),palette.floor);
+  ctx.save();path(floorRect(x,z,w,d));ctx.clip();
+  const plank=.42;
+  for(let i=0;i<Math.ceil(w/plank);i++){
+    const px=x+i*plank,pw=Math.min(plank,w-i*plank);
+    polygon(floorRect(px,z,pw,d,.0001),tint(palette.floor,[1,.985,1.015,.995,1.008][i%5]));
+    if(i>0){const a=project([px,.0002,z]),b=project([px,.0002,z+d]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle='#bba48655';ctx.lineWidth=.65;ctx.stroke()}
+    for(let j=z+((i%3)+1)*.52;j<z+d;j+=1.8){
+      const a=project([px,.0003,j]),b=project([px+pw,.0003,j]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle='#bba48644';ctx.lineWidth=.55;ctx.stroke();
+    }
+  }
+  floorShadow(x,z,w,wall,.18);floorShadow(x,z,wall,d,.17);floorShadow(x+w-wall,z,wall,d,.12);floorShadow(x,z+d-wall,w,wall,.10);
+  // Broad, subtle daylight across the empty room.
+  const p=project([x+w*.22,0,z+d*.19]),q=project([x+w*.85,0,z+d*.8]);
+  const g=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],Math.hypot(q[0]-p[0],q[1]-p[1]));g.addColorStop(0,'rgba(255,251,227,.25)');g.addColorStop(1,'rgba(255,251,227,0)');ctx.fillStyle=g;ctx.fillRect(0,0,width,height);
+  ctx.restore();
+  // Four low walls from geometric boxes. The wall tops remain visible from above.
+  const faces=[
+    ...box(x,0,z,w,wallHeight,wall,palette.wall),
+    ...box(x,0,z+d-wall,w,wallHeight,wall,palette.wall),
+    ...box(x,0,z+wall,wall,wallHeight,d-2*wall,palette.wall),
+    ...box(x+w-wall,0,z+wall,wall,wallHeight,d-2*wall,palette.wall)
+  ];
+  faces.sort((a,b)=>b.depth-a.depth).forEach(f=>polygon(f.points,f.color));
+}
+function frame(){
+  tiltX+=(targetX-tiltX)*.12;tiltZ+=(targetZ-tiltZ)*.12;
+  draw();requestAnimationFrame(frame);
+}
+function showHint(message){hint.textContent=message;hint.hidden=false;clearTimeout(showHint.timer);showHint.timer=setTimeout(()=>hint.hidden=true,3200)}
+function handleOrientation(e){
+  if(e.beta===null||e.gamma===null)return;
+  if(!baseline){baseline={b:e.beta,g:e.gamma};hasMotion=true;motion.textContent='◈  Центрувати';}
+  lastSensor=performance.now();
+  targetX=clamp((e.gamma-baseline.g)*.005,-.12,.12);
+  let db=((e.beta-baseline.b+540)%360)-180;
+  targetZ=clamp(db*.005,-.12,.12);
+}
+if('DeviceOrientationEvent' in window){
+  motion.hidden=false;
+  if(typeof DeviceOrientationEvent.requestPermission!=='function')addEventListener('deviceorientation',handleOrientation);
+  motion.addEventListener('click',async()=>{
+    if(hasMotion){baseline=null;targetX=targetZ=0;showHint('Камеру відцентровано');return}
+    try{
+      if(typeof DeviceOrientationEvent.requestPermission==='function'){
+        const result=await DeviceOrientationEvent.requestPermission();
+        if(result!=='granted'){showHint('Доступ до датчиків не надано');return}
+        addEventListener('deviceorientation',handleOrientation);
+      }
+      showHint('Тримай телефон зручно й трохи нахили його');
+    }catch{showHint('Нахил недоступний. Відкрий гру через HTTPS у Safari.')}
+  });
+}
+canvas.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||(hasMotion&&performance.now()-lastSensor<1200))return;
+  targetX=clamp((e.clientX/width-.5)*.24,-.12,.12);
+  targetZ=clamp((e.clientY/height-.5)*.24,-.12,.12);
+});
+canvas.addEventListener('pointerleave',()=>{if(!hasMotion)targetX=targetZ=0});
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
